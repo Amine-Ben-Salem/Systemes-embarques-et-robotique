@@ -4,26 +4,23 @@
 
 PROJECT = blinky
 
-CSRC = main.c gpio.c timer.c
+CSRC = main.c gpio.c timer.c selector.c
+#CSRC = main.c gpio.c motor.c
+#CSRC = main.c gpio.c timer.c motor.c
 CSRC += ../ST/system_clock_config.c ../ST/stm32f4xx_ll_rcc.c ../ST/system_stm32f4xx.c
 
 ASMSRC = ../ST/startup_stm32f407xx.s
 
 INCDIR = . ../ST
 
-#external .a lib files
-LIBS = 
-LIBDIR = ./
-
-#external .o files
-LIB_OBJS =
+LIBS =
+LIBDIR =
 
 LDSCRIPT = ../ST/STM32F407VGTx_FLASH.ld
 
 DEFS = -DSTM32F4 -DSTM32F407xx
 
-OBJS = $(CSRC:.c=.o) $(ASMSRC:.s=.o) 
-
+OBJS = $(CSRC:.c=.o) $(ASMSRC:.s=.o)
 IINCDIR = $(patsubst %,-I%,$(INCDIR))
 LLIBDIR = $(patsubst %,-L%,$(LIBDIR))
 
@@ -83,9 +80,9 @@ clean:
 	@echo "> Compiling" $(<F)
 	$(AS) -c $(ASFLAGS) $(IINCDIR) $< -o $@
 
-$(PROJECT).elf: $(OBJS) $(LIB_OBJS) $(LDSCRIPT)
+$(PROJECT).elf: $(OBJS) $(LDSCRIPT)
 	@echo "> Linking" $@
-	$(LD) $(OBJS) $(LIB_OBJS) $(LDFLAGS) $(LIBS) -o $@
+	$(LD) $(OBJS) $(LDFLAGS) $(LIBS) -o $@
 
 $(PROJECT).list: $(PROJECT).elf
 	@echo "> Creating" $@

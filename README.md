@@ -1,178 +1,570 @@
-# Introduction
-- Welcome in the very first lab of MICRO-315
-- `Goal`: learn how to program and debug the e-puck2 robot and familiarize with the STM32F4 microcontroller family and Git
-- `⏱ Duration`: 4 hours
+# Hometask 1: Result of the compilation
+- The meaning of **text**, **data**, **bss**, **dec** are:
+    - **text** : Size of the code in the Flash memory in bytes.
+    - **data** : Size of the Non-Zero Initialized global and static data in bytes.
+    - **bss**: Size of the Zero Initialized and Uninitialized global and static data in bytes.
+    - **dec**: The sum of **text**, **data** and **bss** in bytes.
+- Total amount of Flash used: **text** + **data**
+- Total amount of RAM used: **data** + **bss**
+- Thus, this code is using 0.13 % of Flash (1336 bytes/1 Mbytes) and 0.80 % of RAM (1544 bytes/192 kbytes)
 
-## Goals
-- This practical work shows all the necessary steps to program the e-puck2 miniature mobile robot in C, using the standard library provided by ST.
-- The main goal is to gain knowledge of the STM32F4 microcontroller and refresh some concepts about peripherals such as GPIOs and TIMERs.
-- The second goal and not the least is to present the tools that will be used throughought every labs of this semester
+# Task 1: Blinking LED7 at 1Hz using a delay function with NOP
+>### Code block 1
+```c
+//main.c
+#include <stm32f4xx.h>
+#include <system_clock_config.h>
+#include <gpio.h>
+#include <main.h>
 
-## Methodology
-To achieve the main goal, we will go through the following steps:
-  - Installing and getting familiar with the IDE (Integrated Development Environment): [Part 1](#part-1---integrated-development-environment-ide)
-  - Getting familiar with e-puck2 robot: [Part 2](#part-2---presenting-the-epuck2-robot)
-  - Understand the basic of the version control tool *Git*, *MANDATORY* for this course: [Part 3](#part-3---git-introduction)
-  - Setup the git repository for your group: [Part 4](#part-4---setting-up-your-group-tps-repository)
-  - Getting used to program an e-puck2: use the on board debugger interface for programming and debugging [Part 5](#part-5---tutorial-for-programming-the-epuck2-robot)
-  - Writing a first LED blinking program, first with *NOP* loops, then using timers
-  - Change the LED's blinking sequence using the selector
-  
-# Part 1 - Integrated Development Environment (IDE)
-Click on one the links accordingly to your computer's configuration
-- 👉 [❖ Windows](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Installing-the-IDE-%E2%9D%96-Windows)
-- 👉 [🍎 MacOS](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Installing-the-IDE-%F0%9F%8D%8E-MacOS)
-- 👉 [🐧 Linux](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Installing-the-IDE-%F0%9F%90%A7-Linux)
+// Init function required by __libc_init_array
+void _init(void) {}
 
-The IDE now freshly installed, let's start by quickly presenting the IDE which we will use throuhought the semester.
-- 👉 [🛠 Tools](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/IDE-%F0%9F%9B%A0-Tools)
-- 👉 [🗔 User Interface](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/IDE-%F0%9F%97%94-User-Interface)
+// Simple delay function
+void delay(unsigned int n)
+{
+    while (n--) {
+        __asm__ volatile ("nop");
+    }
+}
 
-# Part 2 - Presenting the EPuck2 robot
-- 👉 [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/EPuck2-Presenting-the-EPuck2)
-- 👉 [Testing the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/EPuck2-Testing-the-EPuck2)
+int main(void)
+{
+    SystemClock_Config();
 
-# Part 3 - Git introduction
-- 👉 [Introduction to Git](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Git-Introduction-to-Git)
+    // Enable GPIOD peripheral clock
+    RCC->AHB1ENR    |= RCC_AHB1ENR_GPIODEN;
+    
+    // LED7 defined in main.h
+    gpio_config_output_opendrain(LED7);
 
-# Part 4 - Setting up your group TP's repository
-- Click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Git-Setting-up-git-for-TPs) to set up git for the TPs
-- Click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Git-Working-in-groups) to learn how to work in group using Git
-- Click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Git-Asking-for-support) to check how to ask for support
+    while (1) {
+        delay(SystemCoreClock/16);
+        gpio_toggle(LED7);
+    }
+}
+```
 
-# Part 5 - Tutorial for programming the EPuck2 robot
-## 5.0 🔌 Preparation 
-- Open the folder TPs with VSCode Epuck2
-- Make sure you are in the right branch (TP1_Exercise), if not you must do a **git checkout TP1_Exercise**
-- Run the task `Link Library ST to workspace`
+# Task 2: Blinking the FRONT_LED at 1 Hz
+- By using **FRONT_LED** instead of **LED7** with the previous code, **FRONT_LED** will not blink
+- **GPIOD 14** drives **FRONT_LED**, but configured in open-drain, it can't push HIGH the gate of the transistor **T12**
+- With the external pull-down $R_{PD}$ of $100[k\ohm]$ on this LED topology, it is necessary to use one of these 2 solutions:
 
-## 5.1 🔨 Building the Project
-- Building the code consists of compiling the **\*.c** and **\*.s** files to create object files, **\*.o**, and then linking the object files to create the **blinky.elf** file
-- More detail on the steps of the build process will be given during TP2
-- The generated **.elf** file contains the data necessary to program the device and additional information that lets you debug at the source code level
-- The additional files **.list**, **.size** and **.mem** are generated containing the disassembly output and the memory layout table with symbol address and size.
-- 👉 To compile the project
-  1. Run the task **Make TP1**
-  2. Observe the progress of the compilation in the Build Console tabular (as in Listing 1).
-  3. When Done is displayed, your code is built and you are ready to program the device. If there are errors in your code, they will be displayed in this console.
-      ```yml
-      > Compiling gpio.c
-      > Compiling main.c   
-      ar> Compiling timer.c
-      m-none-eabi> Compiling stm32f4xx_ll_rcc.c
-      -gcc > Compiling system_clock_config.c
-      -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST gpio.c -o gpio.o
-      > Compiling system_stm32f4xx.c   
-      > Compiling startup_stm32f407xx.s
-      arm-none-eabi-gcc -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST main.c -o main.o
-      arm-none-eabi-gcc -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST timer.c -o timer.o
-      arm-none-eabi-gcc -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST ../ST/system_clock_config.c -o ../ST/system_clock_config.o
-      arm-none-eabi-gcc -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST ../ST/stm32f4xx_ll_rcc.c -o ../ST/stm32f4xx_ll_rcc.o
-      arm-none-eabi-gcc -c -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -Wall -Wextra -Wundef -Wstrict-prototypes -DSTM32F4 -DSTM32F407xx -mthumb -mno-thumb-interwork -MD -MP -I. -I../ST ../ST/system_stm32f4xx.c -o ../ST/system_stm32f4xx.o
-      arm-none-eabi-gcc -x assembler-with-cpp -c -mcpu=cortex-m4 -mthumb -mno-thumb-interwork -I. -I../ST ../ST/startup_stm32f407xx.s -o ../ST/startup_stm32f407xx.o
-      > Linking blinky.elf
-      arm-none-eabi-gcc main.o gpio.o timer.o ../ST/system_clock_config.o ../ST/stm32f4xx_ll_rcc.o ../ST/system_stm32f4xx.o ../ST/startup_stm32f407xx.o   -mcpu=cortex-m4 -O0 -ggdb -fomit-frame-pointer -falign-functions=16 -ffunction-sections -fdata-sections -fno-common -nostartfiles -L./ -mthumb -mno-thumb-interwork -Wl,--no-warn-mismatch,--gc-sections,--script=../ST/STM32F407VGTx_FLASH.ld  -o blinky.elf
-      > Creating blinky.mem
-      > Creating blinky.list
-      > Creating blinky.size
-      arm-none-eabi-nm --numeric-sort --print-size blinky.elf > blinky.mem
-      arm-none-eabi-objdump -d blinky.elf > blinky.list
-      arm-none-eabi-nm --size-sort --print-size blinky.elf > blinky.size
-      arm-none-eabi-size blinky.elf
-         text    data     bss     dec     hex filename
-         1432       4    1540    2976     ba0 blinky.elf
-      > Done
-      ```
-  > `Home Task 1`<br>
-  > Try to find out the meaning of the words **text**, **data**, **bss**, **dec**.<br>
-  > Estimate the size of your code in percentage of total Flash and RAM available with this microcontroller.
+## Solution 1
+- Using the internal GPIO pull-up $R_{PU}$ of $40\pm 10[k\ohm]$, the HIGH level will defined by the following equation :
+  - $V_{HIGH}\simeq\frac{V_{DD} \cdot R_{PD}}{R_{PU}+R_{PD}}$ (1)
+- Then the real levels we can obtain are :
+  - $V_{HIGHmin}\simeq\frac{3[V] \cdot 100[k\Omega]}{(50+100)[k\Omega]}=2[V]$ (2)
+  - $V_{HIGHmax}\simeq\frac{3[V] \cdot 100[k\Omega]}{(30+100)[k\Omega]}=2.3[V]$ (3)
+- The Gate Threshold Voltage of **IRLML6346TRPBF** being $V_{GS(th)max}=1.1[V]$, it is enough to switch the transistor and turn on the **FRONT_LED**
+- As measured [here](#Figure-1), the HIGH level is close to 2.2[V]. The falling time will be measured later, as it depends on the **OSPEEDR** configuration
+- Based on the HIGH level measured and equation (1) of V_{Vhigh}$, $R_{PU}$ can be determined:
+    - $R_{PU}\simeq\frac{V_{DD}\cdot R_{PD}}{V_{HIGH}}-R_{PD}\simeq 36[k\Omega]$ (4)
+- The rising time is only function of the RC characteristics on the GPIO and the time measured [see](#Figure-1) is $t_{r}\simeq 37.4[\mu s]$. By checking the 10\% and 90\% levels of 2.2[V] on the oscilloscope, $t_{r}$ is closer to $35[\mu s]$
+- As defined in [Wikipedia RC time constant](https://en.wikipedia.org/wiki/RC_time_constant) and with $R_{FRONT\_LED}$ being the equivalent resistance of the line: $R_{FRONT\_LED}=R_{PU} // R_{PD}\simeq26[k\Omega]$
+- Then the equivalent capacitance of the output can be evaluated by:
+    - $C_{FRONT\_LED}\simeq\frac{t_{r}}{{2,2}\cdot R_{FRONT\_LED}} \simeq 612[pF]$
+- The **FRONT_LED** line capacitance can also be **estimated** as the sum of the following capacitances:
+    - **IRLML6346TRPBF** gate capacitance 270[pF] typical
+    - MCU I/O pin capacitance 5[pF] typical
+    - PCB track capacitance estimated at less than 10[pF]
+    - HZO10 Oscilloscope probe capacitance 15[pF]
+- It gives about 300[pF]. We can clearly see there is a factor 2 between the result of equation (5) and the estimation above. Here are some reasons that could explain this situation:
+    - The datasheet of **IRLML6346TRPBF** gives a typical gate capacitance of 270[pf] for $V_{DS}=24[V]$. At $V_{DS}=3.3[V]$, it is bigger than 300[pF].
+    - More important is the load effect of the transistor on its gate capacitance. To validate this point, we took a plot of the same signal without the charge on the transistor (LED physically disconnected). Then we measured the new rising time $t_{r}\simeq 19[\mu s]$ ([here](#Figure-2)), which gives us $C_{FRONT\_LED}\simeq\frac{99[\mu s]}{2.2\cdot 26[k\Omega]}\simeq 330[pF]$.
+>### Figure 1
+>Measure of FRONT_LED test point with Open-Drain and internal Pull-up enabled. Both the rising and the falling edges are visible on this figure
+    <p float="left">
+	    <img src="pictures/ToggleFL-PU-OD.png" alt="drawing" width="700"/>
+    </p>
 
-## 5.2 🐞 Programming and debugging the EPuck2 robot
-- Now that you have built your code and created an **.elf** file that can be loaded on the microcontroller, you can program the device:
-  - Plug the USB cable (no need to turn on the e-puck2 using the dedicated button since the programmer MCU will automatically power the main MCU) 
-  - Specify the port to which the EPuck2's gdb-server is connected, click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/EPuck2-Presenting-the-EPuck2#identify-the-ports) for more info
-  - Program the EPuck2 by clicking on `Run and Debug`
-- 💡 click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/IDE-%F0%9F%90%9B-Debugging) for more info about programming and debugging
+>### Figure 2
+>Measure of FRONT_LED test point with Open-Drain and internal Pull-up enabled but without charge on the transistor. Only the rising edge is visible on this figure
+    <p float="left">
+	    <img src="pictures/ToggleFL-PU-OD-withoutCharge.png" alt="drawing" width="700"/>
+    </p>
+- For the code, you can use the same *main.c* as in [code block 1](#code-block-1) and simply replace **LED7** by **LED_FRONT** in the lines 26 and 30. Then add the pull-up configuration in the correct function of *gpio.c* in order to enable the pull-up like in line 12 of [code block 2](#code-block-2)
+    ```c
+    //gpio.c
+    ...
+    void gpio_config_output_opendrain(GPIO_TypeDef *port, unsigned int pin)
+    {
+        // Output type open-drain : OTy = 1
+        port->OTYPER |= (1 << pin);
+
+        // Output data low : ODRy = 0
+        port->ODR &= ~(1 << pin);
+
+        // Pull-up : PUPDRy = 01
+        port->PUPDR = (port->PUPDR & ~(3 << (pin * 2))) | (1 << (pin * 2));
+
+        // Output speed highest : OSPEEDRy = 11
+        port->OSPEEDR |= (3 << (pin * 2));
+
+        // Output mode : MODERy = 01
+        port->MODER = (port->MODER & ~(3 << (pin * 2))) | (1 << (pin * 2));
+    }
+    ...
+    ```
+
+## Solution 2
+- Using the push-pull output configuration, such that the HIGH level will be $\sim V_{DD}=3[V]$.\\
+- For the code, use the previous code (*main.c*, *main.h*, *gpio.c* and *gpio.h*) and add a function in gpio library that configures an output in push-pull mode ([code block 3](#code-block-3) & [code block 4](#code-block-4)) and use it instead of the open-drain one ([code block 5](#code-block-5))
+    >### Code block 3
+    ```c
+    //gpio.h
+    #ifndef GPIO_H
+    #define GPIO_H
+
+    #include <stm32f407xx.h>
+
+    void gpio_config_output_opendrain(GPIO_TypeDef *port, unsigned int pin);
+    void gpio_config_output_pushpull(GPIO_TypeDef *port, unsigned int pin);
+    void gpio_set(GPIO_TypeDef *port, unsigned int pin);
+    void gpio_clear(GPIO_TypeDef *port, unsigned int pin);
+    void gpio_toggle(GPIO_TypeDef *port, unsigned int pin);
+
+    #endif /* GPIO_H */
+    ```
+    >### Code block 4
+    ```c
+    //gpio.c
+    ...
+    void gpio_config_output_pushpull(GPIO_TypeDef *port, unsigned int pin)
+    {
+        // Output type pushpull : OTy = 0
+        port->OTYPER &= ~(1 << pin);
+
+        // Output data low : ODRy = 0
+        port->ODR &= ~(1 << pin);
+
+        // Floating, no pull-up/down : PUPDRy = 00
+        port->PUPDR &= ~(3 << (pin * 2));
+
+        // Output speed highest : OSPEEDRy = 11
+        port->OSPEEDR |= (3 << (pin * 2));
+
+        // Output mode : MODERy = 01
+        port->MODER = (port->MODER & ~(3 << (pin * 2))) | (1 << (pin * 2));
+    }
+    ...
+    ```
+    
+    >### Code block 5
+    ```c
+    //main.c
+    ...
+    // FRONT_LED defined in main.h
+    gpio_config_output_pushpull(FRONT_LED);
+
+    while (1) {
+        delay(SystemCoreClock/16);
+        gpio_toggle(FRONT_LED);
+    }
+    ...
+    ```
+- By playing with the **OSPEEDR** configuration with the help of Peripheral Registers when debugging, we can see the influence of the configured speed on the rising and falling edges of the GPIO (see the [figure 3](#figure-3) and [figure 4](#figure-4)):
+    >### Figure 3
+    >Measure of FRONT_LED test point with Push-pull and Low speed configuration. Both the rising and the falling edges are visible on this figure
+        <p float="left">
+            <img src="pictures/ToggleFL-PP-LS.png" alt="drawing" width="700"/>
+        </p>
+
+    >### Figure 4
+    >Measure of FRONT_LED test point with Push-pull and High speed configuration. Both the rising and the falling edges are visible on this figure
+        <p float="left">
+            <img src="pictures/ToggleFL-PP-HS.png" alt="drawing" width="700"/>
+        </p>
 
 
-# Part 6 - STM32F4 Microcontroller and GPIO configuration
-- First read up to the end of those 2 documentation pages
-  - click 👉 [Presenting the STM32](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/STM32-Presenting-the-STM32)
-  - click 👉 [STM32 GPIO](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/STM32-GPIO)
+# Task 3: Blinking of the four body LED
+- **BODY_LED** is like **FRONT_LED** and needs a push-pull output topology or at less an open-drain with pull-up
+- But as defined in *main.h* this LED is not on the port D but on the port B. So it's necessary to enable the clock for this port too, as done in line 4 of [code block 6](#code-block-6)
+- Both LEDs need a transistor because the currents, about 4 x 25[mA] for the body one ($V_{F}\simeq 2.1[V]$) and 24[mA] for the front one ($V_{F}\simeq 1.94[V]$) are too important to be driven directly by the MCU I/Os ($\pm8$ to 20[mA]).
+    >### Code block 6
+    ```c
+    //main.c
+    ...
+    // Enable GPIOB and GPIOD peripheral clock
+    RCC->AHB1ENR    |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIODEN;
 
-## 6.1 Blink a LED automatically
-> `Task 1`
->- Use a simple delay function to make **LED7** blink in a while loop at 1 Hz
->- Hints:
->   - Consult the electrical schema of the e-puck2 to find the **LED7** IO pin
->   - Use the functions declared in *TP1_blinky/blinky/gpio.c* to modify the state of the pin on which the LED is connected, and create a function that generate a time delay using assembly nop instructions
-- 💡 keep in mind it is possible to watch the stgate of the register when the code is running in the EPuck2 !
+    // LED7 defined in main.h
+    gpio_config_output_pushpull(BODY_LED);
 
-## 6.2 Blink only the Front LED
-> `Task 2`
->- Modify your code to blink only the 5mm red **FRONT_LED**
->- Hints:
->    - Consult the electrical schema of the e-puck2 to find the **FRONT_LED** IO pin
->    - If the LED doesn’t blink, compare the LED driving topology with the previous one and try to play with the **PUPDR** and **OTYPER** GPIO registers from the EmbSys Registers tabular
->    - Use the oscilloscope to measure the voltage level on the FRONT_LED test point, under the marked **FL** on the transparent cover (see below)
->    - 💡 **You can connect the GND to the screw that holds the cover**
->    - Describe the influence of both registers and try to explain the situation
->    - Adapt your code for this Output topology
->    - Take the opportunity to use the oscilloscope to measure the influence of 2 extreme values of **OSPEEDR** configuration for this GPIO and take a plot of both for rising and falling edges
-<p float="left">
-  <img src="pictures/TestPoint.jpg" alt="drawing" width="700"/>
-</p>
-- 💡 Don’t forget to pause the debugger to be able to change the register value from the EmbSys Registers
+    while (1) {
+        delay(SystemCoreClock/16);
+        gpio_toggle(BODY_LED);
+    }
+    ...
+    ```
 
-## 6.3 Blink only the 4 Body LEDs
-> `Task 3`
->- Modify your code to blink only the 4 green **BODY_LEDs**
->- Hints:
->   - Consult the electrical schema of the e-puck2 to find the **BODY_LED** IO pin
->   - If the LEDs don’t blink, check in detail all characteristics of this GPIO (port, pins, topology)
->   - Can you explain why this output topology is used for **BODY_LED** and not the same than the **LED7** one for example?
+# Task 4: Blinking many LEDs automatically with a circular pattern
+>### Code block 7
+```c
+//main.c
+#include <stm32f4xx.h>
+#include <system_clock_config.h>
+#include <gpio.h>
+#include <selector.h>
+#include <main.h>
 
-## 6.4 Blink many LEDs automatically with a circular pattern
-> `Task 4`
->- Blink the **LED1** → **LED3** → **LED5** → **LED7** with the following circular pattern sequence depending on the Selector state:
->    - ON1→ON3→ON5→ON7→OFF1→OFF3→OFF5→OFF7 or
->    - ON1→OFF1→ON3→OFF3→ON5→OFF5→ON7→OFF7
->- Hints:
->    - Consult the electrical schema of the e-puck2 to find the **LED1**, **LED3**, **LED5** and the **Selector** IO pins
->    - Create a function that returns the Selector states
->        - You must obviously configure the correct pins in the correct way to be able to read the Selector state
->        - You can then visualize the state of the Selector by looking at the IDR register of the related pins with the register tab when debugging
->    - Have a look on the comment close to the selector on the schema, can you explain it?
->    - Define different LED sequences depending on the Selector state
-- 💡 The e-puck2 is equipped with a selector that you can use to configure different modes
-  <p float="left">
-    <img src="pictures/Selector.png" alt="drawing" width="700"/>
-  </p>
+// Init function required by __libc_init_array
+void _init(void) {}
 
-# Part 7 - Timer Interrupt Tutorial
-- In this section, you will use a timer to make the LED blink instead of using a while loop as you did in the previous exercise
-- To do so, we ask you to configure the timer **TIM7** to periodically count up and, when it reaches the value set in the **ARR** register, to update the counter with a reload value and generate an interrupt
-- It is then in the interrupt routine generated by the timer that you will have to change the state of the LED.
-- First read through all this documentation page
-  - click 👉 [here](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/STM32-Timer)
-- The configuration of the timer will be done in the file *TP1_blinky/blinky/timer.c*
+// Simple delay function
+void delay(unsigned int n)
+{
+    while (n--) {
+        __asm__ volatile ("nop");
+    }
+}
 
-## 7.1 Configure TIM7 to have interrupts at 1Hz
-> `Task 5`
->- Look through the chapter 20 *Basic timers (TIM6 and TIM7)* in the Reference Manual to understand how to configure the **TIM7** timer
->- Configure **TIM7** for an interrupt frequency of 1Hz
->- Choose the correct timer prescaler **PSC** and reload value **ARR**
->- Hint:
->    - Find out the frequency of the bus on which the TIM7 is connected and deduce the frequency of the timer
+/***************** LED SEQUENCES *****************/
 
-## 7.2 Interrupt routine
-- Now, when the timer update event triggers the interrupt, the execution of the main program is halted
-- the processor's registers are saved on the stack and the processor's execution jumps to the corresponding address in the interrupt vector table
-- When the ISR returns, the processor's registers are restored and the execution of the main program continues.
-- In the timer interrupt you have to manually clear the update interrupt flag **UIF** in the timer status register **SR** (see *TIM6/TIM7* status register (TIMx_SR)* Reference Manual page 708)
+// LEDs sequences with order LED7, LED5, LED3, LED1
+static const uint8_t seq1[8][4] = {
+    {0, 0, 0, 1},	// ON1
+	{0, 0, 0, 0},	// OFF1
+	{0, 0, 1, 0},	// ON3
+	{0, 0, 0, 0},	// OFF3
+    {0, 1, 0, 0},	// ON5
+	{0, 0, 0, 0},	// OFF5
+	{1, 0, 0, 0},	// ON7
+	{0, 0, 0, 0},	// OFF7
+};
 
-## 7.3 Toggle LED7 with TIM7 at 1Hz
-> `Task 6`
->- Write a code that toggles the LED 7 of the e-puck2 robot using timer 7 implemented in the file *timer.c*
->- Hint:
->    - Include the *timer.h* header in the *main.c* file
+static const uint8_t seq2[8][4] = {
+    {0, 0, 0, 1},	// ON1
+	{0, 0, 1, 1},	// ON3
+    {0, 1, 1, 1},	// ON5
+	{1, 1, 1, 1},	// ON7
+    {1, 1, 1, 0},	// OFF1
+	{1, 1, 0, 0},	// OFF3
+    {1, 0, 0, 0},	// OFF5
+	{0, 0, 0, 0},	// OFF7
+};
+ 
+/**
+ * @brief   Updates the LED states
+ *
+ * @param[in] out       pointer to the table containing the state
+ *
+ */
+
+static void LEDs_update(const uint8_t *out)
+{
+    /* LEDs */
+    out[3] ? gpio_clear(LED1) : gpio_set(LED1);
+    out[2] ? gpio_clear(LED3) : gpio_set(LED3);
+    out[1] ? gpio_clear(LED5) : gpio_set(LED5);
+    out[0] ? gpio_clear(LED7) : gpio_set(LED7);
+}
+
+int main(void)
+{
+	int selector, old_selector = 0;
+	int sequence_pos = 0;
+    SystemClock_Config();
+
+    // Enable GPIOB and GPIOD peripheral clock for the LEDs
+    RCC->AHB1ENR    |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIODEN;
+
+    // LEDs defined in main.h
+    gpio_config_output_opendrain(LED1);
+    gpio_config_output_opendrain(LED3);
+    gpio_config_output_opendrain(LED5);
+    gpio_config_output_opendrain(LED7);
+
+    init_selector();
+
+    while (1) {
+        delay(SystemCoreClock/32);
+        selector = get_selector();
+        if (selector != old_selector) {
+        	sequence_pos = 0;
+			gpio_set(LED1);
+			gpio_set(LED3);
+			gpio_set(LED5);
+			gpio_set(LED7);
+        }
+        old_selector = selector;
+        switch (selector)
+        {
+        	case 0: // All LEDs off
+				gpio_set(LED1);
+				gpio_set(LED3);
+				gpio_set(LED5);
+				gpio_set(LED7);
+				break;
+        	case 1:
+        		gpio_toggle(LED1);
+				break;
+        	case 2:
+        		gpio_toggle(LED3);
+				break;
+        	case 4:
+        		gpio_toggle(LED5);
+				break;
+        	case 8:
+        		gpio_toggle(LED7);
+				break;
+        	case 9: // Use Sequence 1
+        		LEDs_update(seq1[sequence_pos]);
+        		sequence_pos++;
+        		sequence_pos %= 8;
+				break;
+        	case 10: // Use Sequence 2
+        		LEDs_update(seq2[sequence_pos]);
+        		sequence_pos++;
+        		sequence_pos %= 8;
+				break;
+        	default:
+			break;
+        }
+    }
+}
+```
+>### Code block 8
+```c
+//selector.h
+#ifndef SELECTOR_H
+#define SELECTOR_H
+
+void init_selector(void);
+int get_selector(void);
+
+#endif /*SELECTOR_H*/
+```
+>### Code block 9
+```c
+//selector.c
+#include <gpio.h>
+#include <selector.h>
+
+#define Sel0     	GPIOC, 13
+#define Sel1     	GPIOC, 14
+#define Sel2     	GPIOC, 15
+#define Sel3     	GPIOD, 4
+
+
+void init_selector(void)
+{
+    // Enable GPIOC and GPIOD peripheral clock
+    RCC->AHB1ENR    |= RCC_AHB1ENR_GPIOCEN | RCC_AHB1ENR_GPIODEN;
+
+    gpio_config_input_pd(Sel0);
+	gpio_config_input_pd(Sel1);
+	gpio_config_input_pd(Sel2);
+	gpio_config_input_pd(Sel3);
+
+}
+
+int get_selector()
+{
+	return gpio_read(Sel0) + 2 * gpio_read(Sel1) + 4 * gpio_read(Sel2) + 8 * gpio_read(Sel3);
+}
+```
+>### Code block 10
+```c
+//gpio.h
+#ifndef GPIO_H
+#define GPIO_H
+
+#include <stm32f407xx.h>
+#include <stdbool.h>
+
+void gpio_config_input_pd(GPIO_TypeDef *port, unsigned int pin);
+void gpio_config_output_opendrain(GPIO_TypeDef *port, unsigned int pin);
+void gpio_config_output_pushpull(GPIO_TypeDef *port, unsigned int pin);
+void gpio_set(GPIO_TypeDef *port, unsigned int pin);
+void gpio_clear(GPIO_TypeDef *port, unsigned int pin);
+void gpio_toggle(GPIO_TypeDef *port, unsigned int pin);
+bool gpio_read(GPIO_TypeDef *port, unsigned int pin);
+
+#endif /* GPIO_H */
+```
+>### Code block 11
+```c
+//gpio.c
+#include <stm32f407xx.h>
+#include <gpio.h>
+#include <main.h>
+
+void gpio_config_input_pd(GPIO_TypeDef *port, unsigned int pin)
+{
+
+    // Pull-down : PUPDRy = 10
+    port->PUPDR = (port->PUPDR & ~(3 << (pin * 2))) | (2 << (pin * 2));
+
+    // Output speed highest : OSPEEDRy = 11
+    port->OSPEEDR |= (3 << (pin * 2));
+
+    // Input mode : MODERy = 00
+    port->MODER &= ~(3 << (pin * 2));
+}
+
+
+void gpio_config_output_opendrain(GPIO_TypeDef *port, unsigned int pin)
+{
+    // Output type open-drain : OTy = 1
+    port->OTYPER |= (1 << pin);
+
+    // Output data low : ODRy = 0
+    port->ODR &= ~(1 << pin);
+
+    // Pull-up : PUPDRy = 01
+    port->PUPDR = (port->PUPDR & ~(3 << (pin * 2))) | (1 << (pin * 2));
+
+    // Output speed highest : OSPEEDRy = 11
+    port->OSPEEDR |= (3 << (pin * 2));
+
+    // Output mode : MODERy = 01
+    port->MODER = (port->MODER & ~(3 << (pin * 2))) | (1 << (pin * 2));
+}
+
+void gpio_config_output_pushpull(GPIO_TypeDef *port, unsigned int pin)
+{
+    // Output type pushpull : OTy = 0
+    port->OTYPER &= ~(1 << pin);
+
+    // Output data low : ODRy = 0
+    port->ODR &= ~(1 << pin);
+
+    // Floating, no pull-up/down : PUPDRy = 00
+    port->PUPDR &= ~(3 << (pin * 2));
+
+    // Output speed highest : OSPEEDRy = 11
+    port->OSPEEDR |= (3 << (pin * 2));
+
+    // Output mode : MODERy = 01
+    port->MODER = (port->MODER & ~(3 << (pin * 2))) | (1 << (pin * 2));
+}
+
+void gpio_set(GPIO_TypeDef *port, unsigned int pin)
+{
+    port->BSRR = (1 << pin);
+}
+
+void gpio_clear(GPIO_TypeDef *port, unsigned int pin)
+{
+    port->BSRR = (1 << (pin + 16));
+}
+
+void gpio_toggle(GPIO_TypeDef *port, unsigned int pin)
+{
+    if (port->ODR & (1<<pin)) {
+        gpio_clear(port, pin);
+    } else {
+    	gpio_set(port, pin);
+    }
+}
+
+bool gpio_read(GPIO_TypeDef *port, unsigned int pin)
+{
+    return (port->IDR & (1<<pin));
+}
+```
+>### Code block 12
+```python
+#Makefile
+...
+CSRC = main.c gpio.c selector.c
+...
+```
+
+# Task 5: Configure the timer TIM7 to have interrupts at 1Hz and blink LED7
+>### Code block 13
+```c
+#include <stm32f4xx.h>
+#include <system_clock_config.h>
+#include "gpio.h"
+#include "timer.h"
+
+/* init function required by __libc_init_array */
+void _init(void) {}
+
+/* simple delay function */
+void delay(unsigned int n)
+{
+    while (n--) {
+        __asm__ volatile ("nop");
+    }
+}
+
+/* LED: GPIOD pin 11 */
+#define LED_PIN     11
+
+int main(void)
+{
+    SystemClock_Config();
+
+    /* LED init */
+    /* Enable GPIOD peripheral clock */
+    RCC->AHB1ENR    |= RCC_AHB1ENR_GPIODEN;
+    gpio_config_output_pushpull(GPIOD, LED_PIN);
+
+    timer7_start();
+
+    while (1) {
+        ;
+    }
+
+}
+```
+>### Code block 14
+```c
+#include <stm32f4xx.h>
+#include <gpio.h>
+#include <main.h>
+
+#define TIMER_CLOCK         84000000    // APB1 clock
+#define PRESCALER_TIM7      8400        // timer frequency: 10kHz
+#define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
+
+void timer7_start(void)
+{
+    // Enable TIM7 clock
+    RCC->APB1ENR |= RCC_APB1ENR_TIM7EN;
+
+    // Enable TIM7 interrupt vector
+    NVIC_EnableIRQ(TIM7_IRQn);
+
+    // Configure TIM7
+    TIM7->PSC = PRESCALER_TIM7 - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
+    TIM7->ARR = COUNTER_MAX_TIM7 - 1;    // Note: timer reload takes 1 cycle, thus -1
+    TIM7->DIER |= TIM_DIER_UIE;          // Enable update interrupt
+    TIM7->CR1 |= TIM_CR1_CEN;            // Enable timer
+}
+
+// Timer 7 Interrupt Service Routine
+void TIM7_IRQHandler(void)
+{
+    /*
+    *
+    *   BEWARE !!
+    *   Based on STM32F40x and STM32F41x Errata sheet - 2.1.13 Delay after an RCC peripheral clock enabling
+    *
+    *   As there can be a delay between the instruction of clearing of the IF (Interrupt Flag) of corresponding register (named here CR) and
+    *   the effective peripheral IF clearing bit there is a risk to enter again in the interrupt if the clearing is done at the end of ISR.
+    *
+    *   As tested, only the workaround 3 is working well, then read back of CR must be done before leaving the ISR
+    *
+    */
+
+    /* do something ... */
+    gpio_toggle(BODY_LED);
+
+    // Clear interrupt flag
+    TIM7->SR &= ~TIM_SR_UIF;
+    TIM7->SR;   // Read back in order to ensure the effective IF clearing
+}
+```
+>### Code block 15
+```c
+#ifndef TIMER_H
+#define TIMER_H
+
+void timer7_start(void);
+
+#endif /* TIMER_H */
+```

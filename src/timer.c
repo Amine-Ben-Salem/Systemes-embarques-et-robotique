@@ -1,9 +1,10 @@
 #include <stm32f4xx.h>
 #include <gpio.h>
+#include <main.h>
 
-#define TIMER_CLOCK 0    	// TODO: configure APB1 clock
-#define PRESCALER   0       // TODO: configure timer frequency
-#define COUNTER_MAX 0       // TODO: configure timer max counter
+#define TIMER_CLOCK         84000000    // APB1 clock
+#define PRESCALER_TIM7      8400        // timer frequency: 10kHz
+#define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
 
 void timer7_start(void)
 {
@@ -14,10 +15,10 @@ void timer7_start(void)
     NVIC_EnableIRQ(TIM7_IRQn);
 
     // Configure TIM7
-    TIM7->PSC = PRESCALER - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
-    TIM7->ARR = COUNTER_MAX - 1;	// Note: timer reload takes 1 cycle, thus -1
-    TIM7->DIER |= TIM_DIER_UIE;  	// Enable update interrupt
-    TIM7->CR1 |= TIM_CR1_CEN;    	// Enable timer
+    TIM7->PSC = PRESCALER_TIM7 - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
+    TIM7->ARR = COUNTER_MAX_TIM7 - 1;    // Note: timer reload takes 1 cycle, thus -1
+    TIM7->DIER |= TIM_DIER_UIE;          // Enable update interrupt
+    TIM7->CR1 |= TIM_CR1_CEN;            // Enable timer
 }
 
 // Timer 7 Interrupt Service Routine
@@ -36,6 +37,7 @@ void TIM7_IRQHandler(void)
     */
 
     /* do something ... */
+    gpio_toggle(BODY_LED);
 
     // Clear interrupt flag
     TIM7->SR &= ~TIM_SR_UIF;

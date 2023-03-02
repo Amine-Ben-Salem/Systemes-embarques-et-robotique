@@ -19,4 +19,7 @@ WARNING : Not on the same port !!
 
 #define LED_USED	LED7
 
+void delay(unsigned int n);
+
+
 #endif /* MAIN_H_ */
