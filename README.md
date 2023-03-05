@@ -14,8 +14,8 @@
 //main.c
 #include <stm32f4xx.h>
 #include <system_clock_config.h>
-#include <gpio.h>
-#include <main.h>
+#include "gpio.h"
+#include "main.h"
 
 // Init function required by __libc_init_array
 void _init(void) {}
@@ -48,19 +48,19 @@ int main(void)
 # Task 2: Blinking the FRONT_LED at 1 Hz
 - By using **FRONT_LED** instead of **LED7** with the previous code, **FRONT_LED** will not blink
 - **GPIOD 14** drives **FRONT_LED**, but configured in open-drain, it can't push HIGH the gate of the transistor **T12**
-- With the external pull-down $R_{PD}$ of $100[k\ohm]$ on this LED topology, it is necessary to use one of these 2 solutions:
+- With the external pull-down $R_{PD}$ of $100[k\Omega]$ on this LED topology, it is necessary to use one of these 2 solutions:
 
 ## Solution 1
-- Using the internal GPIO pull-up $R_{PU}$ of $40\pm 10[k\ohm]$, the HIGH level will defined by the following equation :
+- Using the internal GPIO pull-up $R_{PU}$ of $40\pm 10[k\Omega]$, the HIGH level will defined by the following equation :
   - $V_{HIGH}\simeq\frac{V_{DD} \cdot R_{PD}}{R_{PU}+R_{PD}}$ (1)
 - Then the real levels we can obtain are :
   - $V_{HIGHmin}\simeq\frac{3[V] \cdot 100[k\Omega]}{(50+100)[k\Omega]}=2[V]$ (2)
   - $V_{HIGHmax}\simeq\frac{3[V] \cdot 100[k\Omega]}{(30+100)[k\Omega]}=2.3[V]$ (3)
 - The Gate Threshold Voltage of **IRLML6346TRPBF** being $V_{GS(th)max}=1.1[V]$, it is enough to switch the transistor and turn on the **FRONT_LED**
-- As measured [here](#Figure-1), the HIGH level is close to 2.2[V]. The falling time will be measured later, as it depends on the **OSPEEDR** configuration
-- Based on the HIGH level measured and equation (1) of V_{Vhigh}$, $R_{PU}$ can be determined:
+- As measured [here](#figure-1), the HIGH level is close to 2.2[V]. The falling time will be measured later, as it depends on the **OSPEEDR** configuration
+- Based on the HIGH level measured and equation (1) of $V_{HIGH}$, $R_{PU}$ can be determined:
     - $R_{PU}\simeq\frac{V_{DD}\cdot R_{PD}}{V_{HIGH}}-R_{PD}\simeq 36[k\Omega]$ (4)
-- The rising time is only function of the RC characteristics on the GPIO and the time measured [see](#Figure-1) is $t_{r}\simeq 37.4[\mu s]$. By checking the 10\% and 90\% levels of 2.2[V] on the oscilloscope, $t_{r}$ is closer to $35[\mu s]$
+- The rising time is only function of the RC characteristics on the GPIO and the time measured [see](#figure-1) is $t_{r}\simeq 37.4[\mu s]$. By checking the 10\% and 90\% levels of 2.2[V] on the oscilloscope, $t_{r}$ is closer to $35[\mu s]$
 - As defined in [Wikipedia RC time constant](https://en.wikipedia.org/wiki/RC_time_constant) and with $R_{FRONT\_LED}$ being the equivalent resistance of the line: $R_{FRONT\_LED}=R_{PU} // R_{PD}\simeq26[k\Omega]$
 - Then the equivalent capacitance of the output can be evaluated by:
     - $C_{FRONT\_LED}\simeq\frac{t_{r}}{{2,2}\cdot R_{FRONT\_LED}} \simeq 612[pF]$
@@ -71,7 +71,7 @@ int main(void)
     - HZO10 Oscilloscope probe capacitance 15[pF]
 - It gives about 300[pF]. We can clearly see there is a factor 2 between the result of equation (5) and the estimation above. Here are some reasons that could explain this situation:
     - The datasheet of **IRLML6346TRPBF** gives a typical gate capacitance of 270[pf] for $V_{DS}=24[V]$. At $V_{DS}=3.3[V]$, it is bigger than 300[pF].
-    - More important is the load effect of the transistor on its gate capacitance. To validate this point, we took a plot of the same signal without the charge on the transistor (LED physically disconnected). Then we measured the new rising time $t_{r}\simeq 19[\mu s]$ ([here](#Figure-2)), which gives us $C_{FRONT\_LED}\simeq\frac{99[\mu s]}{2.2\cdot 26[k\Omega]}\simeq 330[pF]$.
+    - More important is the load effect of the transistor on its gate capacitance. To validate this point, we took a plot of the same signal without the charge on the transistor (LED physically disconnected). Then we measured the new rising time $t_{r}\simeq 19[\mu s]$ ([here](#figure-2)), which gives us $C_{FRONT\_LED}\simeq\frac{99[\mu s]}{2.2\cdot 26[k\Omega]}\simeq 330[pF]$.
 >### Figure 1
 >Measure of FRONT_LED test point with Open-Drain and internal Pull-up enabled. Both the rising and the falling edges are visible on this figure
     <p float="left">
@@ -84,6 +84,7 @@ int main(void)
 	    <img src="pictures/ToggleFL-PU-OD-withoutCharge.png" alt="drawing" width="700"/>
     </p>
 - For the code, you can use the same *main.c* as in [code block 1](#code-block-1) and simply replace **LED7** by **LED_FRONT** in the lines 26 and 30. Then add the pull-up configuration in the correct function of *gpio.c* in order to enable the pull-up like in line 12 of [code block 2](#code-block-2)
+    >### Code block 2
     ```c
     //gpio.c
     ...
@@ -91,16 +92,16 @@ int main(void)
     {
         // Output type open-drain : OTy = 1
         port->OTYPER |= (1 << pin);
-
+    
         // Output data low : ODRy = 0
         port->ODR &= ~(1 << pin);
-
+    
         // Pull-up : PUPDRy = 01
         port->PUPDR = (port->PUPDR & ~(3 << (pin * 2))) | (1 << (pin * 2));
-
+    
         // Output speed highest : OSPEEDRy = 11
         port->OSPEEDR |= (3 << (pin * 2));
-
+    
         // Output mode : MODERy = 01
         port->MODER = (port->MODER & ~(3 << (pin * 2))) | (1 << (pin * 2));
     }
@@ -163,7 +164,7 @@ int main(void)
     }
     ...
     ```
-- By playing with the **OSPEEDR** configuration with the help of Peripheral Registers when debugging, we can see the influence of the configured speed on the rising and falling edges of the GPIO (see the [figure 3](#figure-3) and [figure 4](#figure-4)):
+- By playing with the **OSPEEDR** configuration with the help of Peripheral Registers when debugging, we can see the influence of the configured speed on the rising and falling edges of the GPIO (see the [Figure 3](#figure-3) and [Figure 4](#figure-4)):
     >### Figure 3
     >Measure of FRONT_LED test point with Push-pull and Low speed configuration. Both the rising and the falling edges are visible on this figure
         <p float="left">
@@ -204,9 +205,9 @@ int main(void)
 //main.c
 #include <stm32f4xx.h>
 #include <system_clock_config.h>
-#include <gpio.h>
-#include <selector.h>
-#include <main.h>
+#include "gpio.h"
+#include "selector.h"
+#include "main.h"
 
 // Init function required by __libc_init_array
 void _init(void) {}
@@ -338,8 +339,8 @@ int get_selector(void);
 >### Code block 9
 ```c
 //selector.c
-#include <gpio.h>
-#include <selector.h>
+#include "gpio.h"
+#include "selector.h"
 
 #define Sel0     	GPIOC, 13
 #define Sel1     	GPIOC, 14
@@ -387,8 +388,7 @@ bool gpio_read(GPIO_TypeDef *port, unsigned int pin);
 ```c
 //gpio.c
 #include <stm32f407xx.h>
-#include <gpio.h>
-#include <main.h>
+#include "gpio.h"
 
 void gpio_config_input_pd(GPIO_TypeDef *port, unsigned int pin)
 {
@@ -475,6 +475,7 @@ CSRC = main.c gpio.c selector.c
 # Task 5: Configure the timer TIM7 to have interrupts at 1Hz and blink LED7
 >### Code block 13
 ```c
+//main.c
 #include <stm32f4xx.h>
 #include <system_clock_config.h>
 #include "gpio.h"
@@ -513,9 +514,10 @@ int main(void)
 ```
 >### Code block 14
 ```c
+//timer.c
 #include <stm32f4xx.h>
-#include <gpio.h>
-#include <main.h>
+#include "gpio.h"
+#include "main.h"  // Here only for internal use of BODY_LED but a call-back will be preferable!!
 
 #define TIMER_CLOCK         84000000    // APB1 clock
 #define PRESCALER_TIM7      8400        // timer frequency: 10kHz
@@ -561,6 +563,7 @@ void TIM7_IRQHandler(void)
 ```
 >### Code block 15
 ```c
+//timer.h
 #ifndef TIMER_H
 #define TIMER_H
 
