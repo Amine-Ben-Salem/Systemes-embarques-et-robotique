@@ -4,7 +4,7 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Make TP1 Solution",
+            "label": "TP1 Solution: Make",
             "type": "shell",
             "command": "${config:make_path} -j",
             "group": {
@@ -17,7 +17,7 @@
             }
         },
         {
-            "label": "Clean TP1 Solution",
+            "label": "TP1 Solution: Clean",
             "type": "shell",
             "command": "${config:make_path} clean",
             "group": {
@@ -29,7 +29,7 @@
             }
         },
         {
-            "label": "Link Librairy ST to TP1 Solution",
+            "label": "TP1 Solution:(Link Library)",
             "type": "shell",
             "command": "if [ -d \"ST\" ]; then echo -n -e '\\033[1;32m'Link ST already present !; echo '\\033[0m'; echo ; else ln -s ${config:workplace}/Lib/ST ${workspaceFolder}/. ; fi",
             "group": {
