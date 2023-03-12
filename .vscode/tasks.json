@@ -31,10 +31,13 @@
         {
             "label": "TP1 Solution:(Link Library)",
             "type": "shell",
-            "command": "if [ -d \"ST\" ]; then echo -n -e '\\033[1;32m'Link ST already present !; echo '\\033[0m'; echo ; else ln -s ${config:workplace}/Lib/ST ${workspaceFolder}/. ; fi",
+            "command": "LIB=ST; if [ -d \"$LIB\" ] ; then echo -n -e '\\033[0;91m'Link $LIB already present ; echo '\\033[0m'>>/dev/null ; else if [ $WINDIR ] ; then cmd <<< \"mklink /J $LIB ${config:workplaceAS}\\Lib\\$LIB & exit\" ; else ln -s ${config:workplace}/Lib/$LIB . ; fi ; echo -n -e '\\033[1;32m'Link $LIB done ! ; echo '\\033[0m'>>/dev/null ; fi ; echo '\n'",
             "group": {
                 "kind": "build",
                 "isDefault": true
+            },
+            "presentation": {
+                "echo": false,
             }
         }
     ]
