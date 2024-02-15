@@ -133,9 +133,8 @@ See [table 1](#table-1-optimization-and-warnings)
 >| funroll-loops O3 | Unroll the loops with optimization 3. Not usefull to set these two together as O3 already activates funroll-loops |
 Consult the [armclang Reference Guide](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/datasheets/armclang_reference_guide_100067_0608_00_en.pdf) and search inside for these options. For example for level of optimization: `-Olevel` or `1.58`
 
-
-# Task 1: Blinking LED7 at 1Hz using a delay function with NOP
-### Code block 1
+# Task 7: Blinking LED7 at 1Hz using a delay function with NOP
+### Code block 2
 ```c
 //main.c
 #include <stm32f4xx.h>
@@ -171,7 +170,7 @@ int main(void)
 }
 ```
 
-# Task 2: Blinking the FRONT_LED at 1 Hz
+# Task 8: Blinking the FRONT_LED at 1 Hz
 - By using **FRONT_LED** instead of **LED7** with the previous code, **FRONT_LED** will not blink
 - **GPIOD 14** drives **FRONT_LED**, but configured in open-drain, it can't push HIGH the gate of the transistor **T12**
 - With the external pull-down $R_{PD}$ of $100[k\Omega]$ on this LED topology, it is necessary to use one of these 2 solutions:
@@ -209,8 +208,8 @@ int main(void)
     <p float="left">
 	    <img src="pictures/ToggleFL-PU-OD-withoutCharge.png" alt="drawing" width="700"/>
     </p>
-- For the code, you can use the same *main.c* as in [code block 1](#code-block-1) and simply replace **LED7** by **LED_FRONT** in the lines 26 and 30. Then add the pull-up configuration in the correct function of *gpio.c* in order to enable the pull-up like in line 12 of [code block 2](#code-block-2)
-    >### Code block 2
+- For the code, you can use the same *main.c* as in [code block 2](#code-block-2) and simply replace **LED7** by **LED_FRONT** in the lines 26 and 30. Then add the pull-up configuration in the correct function of *gpio.c* in order to enable the pull-up like in line 12 of [code block 3](#code-block-3)
+    >### Code block 3
     ```c
     //gpio.c
     ...
@@ -236,8 +235,8 @@ int main(void)
 
 ## Solution 2
 - Using the push-pull output configuration, such that the HIGH level will be $\sim V_{DD}=3[V]$.\\
-- For the code, use the previous code (*main.c*, *main.h*, *gpio.c* and *gpio.h*) and add a function in gpio library that configures an output in push-pull mode ([code block 3](#code-block-3) & [code block 4](#code-block-4)) and use it instead of the open-drain one ([code block 5](#code-block-5))
-    >### Code block 3
+- For the code, use the previous code (*main.c*, *main.h*, *gpio.c* and *gpio.h*) and add a function in gpio library that configures an output in push-pull mode ([code block 4](#code-block-4) & [code block 5](#code-block-5)) and use it instead of the open-drain one ([code block 6](#code-block-6))
+    >### Code block 4
     ```c
     //gpio.h
     #ifndef GPIO_H
@@ -253,7 +252,7 @@ int main(void)
 
     #endif /* GPIO_H */
     ```
-    >### Code block 4
+    >### Code block 5
     ```c
     //gpio.c
     ...
@@ -277,7 +276,7 @@ int main(void)
     ...
     ```
     
-    >### Code block 5
+    >### Code block 6
     ```c
     //main.c
     ...
@@ -304,11 +303,11 @@ int main(void)
         </p>
 
 
-# Task 3: Blinking of the four body LED
+# Task 9: Blinking of the four body LED
 - **BODY_LED** is like **FRONT_LED** and needs a push-pull output topology or at less an open-drain with pull-up
-- But as defined in *main.h* this LED is not on the port D but on the port B. So it's necessary to enable the clock for this port too, as done in line 4 of [code block 6](#code-block-6)
+- But as defined in *main.h* this LED is not on the port D but on the port B. So it's necessary to enable the clock for this port too, as done in line 4 of [code block 7](#code-block-7)
 - Both LEDs need a transistor because the currents, about 4 x 25[mA] for the body one ($V_{F}\simeq 2.1[V]$) and 24[mA] for the front one ($V_{F}\simeq 1.94[V]$) are too important to be driven directly by the MCU I/Os ($\pm8$ to 20[mA]).
-    >### Code block 6
+    >### Code block 7
     ```c
     //main.c
     ...
@@ -325,8 +324,8 @@ int main(void)
     ...
     ```
 
-# Task 4: Blinking many LEDs automatically with a circular pattern
->### Code block 7
+# Task 10: Blinking many LEDs automatically with a circular pattern
+>### Code block 8
 ```c
 //main.c
 #include <stm32f4xx.h>
@@ -451,7 +450,7 @@ int main(void)
     }
 }
 ```
->### Code block 8
+>### Code block 9
 ```c
 //selector.h
 #ifndef SELECTOR_H
@@ -462,7 +461,7 @@ int get_selector(void);
 
 #endif /*SELECTOR_H*/
 ```
->### Code block 9
+>### Code block 10
 ```c
 //selector.c
 #include "gpio.h"
@@ -491,7 +490,7 @@ int get_selector()
 	return gpio_read(Sel0) + 2 * gpio_read(Sel1) + 4 * gpio_read(Sel2) + 8 * gpio_read(Sel3);
 }
 ```
->### Code block 10
+>### Code block 11
 ```c
 //gpio.h
 #ifndef GPIO_H
@@ -510,7 +509,7 @@ bool gpio_read(GPIO_TypeDef *port, unsigned int pin);
 
 #endif /* GPIO_H */
 ```
->### Code block 11
+>### Code block 12
 ```c
 //gpio.c
 #include <stm32f407xx.h>
@@ -590,7 +589,7 @@ bool gpio_read(GPIO_TypeDef *port, unsigned int pin)
     return (port->IDR & (1<<pin));
 }
 ```
->### Code block 12
+>### Code block 13
 ```python
 #Makefile
 ...
@@ -598,8 +597,8 @@ CSRC = main.c gpio.c selector.c
 ...
 ```
 
-# Task 5: Configure the timer TIM7 to have interrupts at 1Hz and blink LED7
->### Code block 13
+# Task 11: Configure the timer TIM7 to have interrupts at 1Hz and blink LED7
+>### Code block 14
 ```c
 //main.c
 #include <stm32f4xx.h>
@@ -638,7 +637,7 @@ int main(void)
 
 }
 ```
->### Code block 14
+>### Code block 15
 ```c
 //timer.c
 #include <stm32f4xx.h>
@@ -687,7 +686,7 @@ void TIM7_IRQHandler(void)
     TIM7->SR;   // Read back in order to ensure the effective IF clearing
 }
 ```
->### Code block 15
+>### Code block 16
 ```c
 //timer.h
 #ifndef TIMER_H
