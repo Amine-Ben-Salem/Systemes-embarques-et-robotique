@@ -35,7 +35,7 @@
             }
         },
         {
-            "label": "TP1 Solution:(Link Library)",
+            "label": "TP1 Solution: (Link Library)",
             "type": "shell",
             "linux": {
                 "command": "LIB=ST; if [ -d $LIB ] ; then echo -n -e '\\033[0;91m'Link $LIB already present ; echo '\\033[0m'>>/dev/null ; else ln -s ${config:workplace}/Lib/$LIB . ; echo -n -e '\\033[1;32m'Link $LIB done ! ; echo '\\033[0m'>>/dev/null ; fi ; echo '\n'",
