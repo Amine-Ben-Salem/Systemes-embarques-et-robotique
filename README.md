@@ -69,9 +69,9 @@ For the purpose of this lab, and to facilitate the programming of the e-puck2 ro
 - 👉 [🛠 Tools](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/IDE-%F0%9F%9B%A0-Tools)
 
 # Part 3 - Pyenv
-Some labs will require the execution of python scripts, which you may in fact also be interested to develop for your own miniproject. For this purpose, the labs make use of Pyenv (MacOS and Linux) or Pyenv-win (Windows) to facilitate python executions use without disturbing other python projects you may have on your computer. Please read through the [wiki of Pyenv](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/pyenv-basic) before going on to ensure you understand the basics of this tool.
+Some labs will require the execution of python scripts, which you may in fact also be interesting to develop for your own miniproject. For this purpose, the labs make use of Pyenv (MacOS and Linux) or Pyenv-win (Windows) to facilitate python executions use without disturbing other python projects you may have on your computer. Please read through the [wiki of Pyenv](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/pyenv-basic) before going on to ensure you understand the basics of this tool.
 
-As explained in the wiki, pyenv not only enables us to switch python versions but also keep python modules specific to one project, rather than system-wide. To test this, open a terminal on VSCode Epuck2 by pressing `Shift + Ctrl + p` (`Shift + Cmd + p` on MacOS) and execute the `Terminal: Create New Terminal` command. Select `TPIntro1` as root for the terminal, and do it all again for `TPIntro2` to end up with two terminal windows.
+As explained in the wiki, pyenv not only enables us to switch python versions but also keep python modules (packages) specific to one project, rather than system-wide. To test this, open a terminal on VSCode Epuck2 by pressing `Shift + Ctrl + p` (`Shift + Cmd + p` on MacOS) and execute the `Terminal: Create New Terminal` command. Select `TPIntro1` as root for the terminal, and do it all again for `TPIntro2` to end up with two terminal windows.
 
 <p float="left">
     <img src="pictures/two-terminals.png" alt="drawing" width="800"/>
@@ -81,7 +81,13 @@ Now we will create specific environments based on two different python versions 
 
 ```shell
 pyenv install 3.9.1 # intall python 3.9.1 ready to use
-pyenv install 3.10.0 # intall python 3.10.0 ready to use
+pyenv install 3.13.1 # intall python 3.13.1 ready to use
+
+```
+
+If any of these installations fail, feel free to install any other python version as they are just installed for the sake of experimentation. You can use the following command to view all installable python versions:
+```shell
+pyenv install -l # Lists all available python versions
 
 ```
 
@@ -91,7 +97,7 @@ Depending of your OS, create 2 pyenv environments:
 >Under Windows ONLY:
 >```shell
 >pyenv duplicate 3.9.1 TPIntro1-env # Create a pyenv environment
->pyenv duplicate 3.10.0 TPIntro2-env # Create another pyenv environment
+>pyenv duplicate 3.13.1 TPIntro2-env # Create another pyenv environment
 >
 >```
 
@@ -99,25 +105,25 @@ Depending of your OS, create 2 pyenv environments:
 >Under MacOS or Linux ONLY:
 >```shell
 >pyenv virtualenv 3.9.1 TPIntro1-env # Create a pyenv environment
->pyenv virtualenv 3.10.0 TPIntro2-env # Create another pyenv environment
+>pyenv virtualenv 3.13.1 TPIntro2-env # Create another pyenv environment
 >
 >```
 
-In each terminal execute this command by ***replacing `X` by the folder number (1 or 2)*** in order to link a pyenv environment with the folder:
+In each terminal, execute this command by ***replacing `X` by the folder number (1 or 2)*** in order to link a pyenv environment with the folder:
 
 <div class="box"><pre>
 # Replace X by 1 and 2 successively:
 pyenv local TPIntroX-env
 </pre></div>
 
-In each terminal execute this command in order to check the Python version:
+In each terminal, execute this command in order to check the Python version:
 
 ```shell
 python --version # prints out python version
 
 ```
 
-For the terminal 1 it should print:
+For terminal 1 it should print:
 
 <div class="box">output console:<pre>
 Python 3.9.1
@@ -126,7 +132,7 @@ Python 3.9.1
 and for the terminal 2:
 
 <div class="box">output console:<pre>
-Python 3.10.0
+Python 3.13.1
 </pre></div>
 
 This shows that pyenv has effectively changed the python version between both terminals, and that you're well able to use different python version in different projects.
@@ -178,7 +184,7 @@ python --version
 Python 3.9.1
 </pre></div>
 
-This shows that while travelling between different folders, pyenv in fact dynamically changes the environment (and thus python version) ! All the packages that you install with `pip` (`numpy`, `pandas`, etc.) will be stored independently for all these folders, thus not interferring with other projects you may have.
+This shows that while travelling between different folders, pyenv in fact dynamically changes the environment (and thus python version)! All the modules (packages) that you install with `pip` (`numpy`, `pandas`, etc.) will be stored independently for all these folders, thus not interferring with other projects you may have on your machine.
 
 # Part 4 - Presenting the EPuck2 robot
 Read through the following documentation to get acquainted with the e-puck2.
