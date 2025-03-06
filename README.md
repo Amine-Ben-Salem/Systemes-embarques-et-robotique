@@ -14,14 +14,17 @@ To achieve the main goal, we will go through the following steps:
   - Changing the LED's blinking sequence using the selector.
 
 ## ⚠ TODO before starting the Lab
-- Ensure your local repository is correctly set up as indicated in the [Setting up Git for TPs](https://github.com/EPFL-MICRO-315/TPs-PrivateWiki/wiki/Git-Setting-up-git-for-TPs) wiki page.
-- Checkout to the branch of the lab if you are not already reading this through VSCode IDE:
+- Ensure your local repository is correctly set up as indicated in the [Setting up Git for TPs](https://github.com/EPFL-MICRO-315/TPs-PrivateWiki/wiki/Git-Setting-up-git-for-TPs) wiki page;
+
+- To pull the TP1_Exercise branch, please refer to this [wiki page on fetching exercises and solutions](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/Git-Fetching-Exercises-Solutions) or execute the following git commands:
 ```shell
 git fetch reference # Update your local git index
 git switch --track reference/TP1_Exercise
 
 ```
-This should create a local version of the remote TP1_Exercise branch and give you access to all the files related to this lab. Alternatively, you can use the VSCode git plug-in or git graph extension to fetch the `reference` remote and checkout to the correct branch.
+
+- This should create a local version of the remote TP1_Exercise branch and give you access to all the files of this lab;
+Don't forget to push this branch with the upstream enabled to your origin remote;
 
 Then, create a symbolic link to the ST library (won't compile otherwise) by running the `(Link Library ST)` task:
     <p float="left">
