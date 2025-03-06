@@ -18,7 +18,7 @@ To achieve the main goal, we will go through the following steps:
 - Checkout to the branch of the lab if you are not already reading this through VSCode IDE:
 ```shell
 git fetch reference # Update your local git index
-git checkout reference/TP1_Exercise
+git switch --track reference/TP1_Exercise
 
 ```
 This should create a local version of the remote TP1_Exercise branch and give you access to all the files related to this lab. Alternatively, you can use the VSCode git plug-in or git graph extension to fetch the `reference` remote and checkout to the correct branch.
