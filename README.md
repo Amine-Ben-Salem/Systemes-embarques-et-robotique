@@ -26,7 +26,7 @@ git switch --track reference/TP2_Exercise
 ```
 
 - This should create a local version of the remote TP2_Exercise branch and give you access to all the files of this lab;
-Don't forget to push this branch with the upstream enabled to your origin remote;
+- Don't forget to push this branch with the upstream enabled to your origin remote;
 
 - Then, create a symbolic link to the ST library (won't compile otherwise) by running the `(Link Library ST)` task.
     <p float="left">
