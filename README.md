@@ -1,26 +1,26 @@
 # Introduction
-- Welcome in lab 3 of MICRO-315
+Welcome to lab 3 of MICRO-315!
 - `⏱ Duration`: 4 hours
 
 ## Goals
-- Introduce the concept of an RTOS by using ChibiOS as an example
-    - ChibiOS: an RTOS optimized for the execution speed and the size of the code, it contains a lot of drivers to use the peripherals of the STM32 families 
-- Introduce the use of the IMU
+- Introduce the concept of an RTOS by using ChibiOS as an example;
+    - 💡 ChibiOS: an RTOS optimized for the execution speed and the size of the code. It contains a lot of drivers to use the peripherals of the STM32 families.
+- Introduce the use of the Inertial Measurement Unit (IMU).
 
 ## Methodology
-- Understand the RTOS main mechanisms and complete some functions to correct the offset of the IMU, convert the raw measurements into known units and turn on the leds depending on the orientation of the robot
+Understand the RTOS main mechanisms and complete some functions to correct the offset of the IMU, convert the raw measurements into known units and turn on the leds depending on the orientation of the robot
 
-## ⚠ ToDo before changing branch
+## ⚠ ToDo before switching branch
 
 >[!IMPORTANT]
 >### Clean the TPs folder
->**Before to pass** on the new TP (or another branch) it is important to clean the actual branch in order to erase all compilation results. Therefore, you must run the `Clean` task of the current branch **before** switching branch.
+>**Before passing onto** the new TP (or any other branch), it is important to clean the repository by erasing all compilation results. To do so, run the `Clean` task of the current branch **before** switching branch.
 >
->If you forget to do it, you can checkout the previous branch, run the `Clean` task then checkout the new branch. Alternatively, you can delete all untracked files manually.
+>If you forgot to do it, you can checkout to the previous branch, run the `Clean` task then checkout back to the new branch. Alternatively, you can delete all untracked files (greyed out by git) manually.
 >
-> The goal is to avoid to have files not linked with the new branch that could confuse you.
+> The idea is to avoid confusion that could arise from having files that are not related with the new branch.
 
-## Take TP3_Exercise branch
+## Checkout to TP3_Exercise branch
 
 - Ensure your local repository is correctly set up as indicated in the [Setting up Git for TPs](https://github.com/EPFL-MICRO-315/TPs-Student/wiki/Git-Setting-up-git-for-TPs) wiki page;
 
@@ -35,15 +35,15 @@ git switch --track reference/TP3_Exercise
 
 - Don't forget to push this branch with the upstream enabled to your origin remote;
 
-- Once on this branch `TP3_Exercise`, normaly the `e-puck2_main-processor` library has certainly not yet been linked and `ST` library from previous TP is still linked. Then you must:
+- Once on this branch `TP3_Exercise`, normaly the `e-puck2_main-processor` library has certainly not yet been linked and `ST` library from previous TP is still linked. In this case:
 
-    - delete the old library but only the `ST` link in the File explorer tab **and not the content**
+    - Delete the old library ling (`ST` link) in the File explorer tab. This will delete the link but **preserve the content**;
 
         <p float="left">
             <img src="pictures/DeleteSTLibraryLink.png" alt="drawing" width="200"/>
         </p>
 
-    - link the new library by running the `Link Library e-puck2_main-processor` task, otherwise the code will not compile.
+    - Link the new library by running the `Link Library e-puck2_main-processor` task, otherwise the code will not compile.
 
         <p float="left">
             <img src="pictures/linkLib.png" alt="drawing" width="200"/>
@@ -58,17 +58,17 @@ The purpose of the .gitignore file is simply to tell git to `ignore` (`not track
 
   - The `.gitignore` file should be located directly in the root folder of your repository, next to the .git folder;
 
-  - To ignore a precise folder named `src/func/test/`, simply add the folder path on a newline (simply `src/func/test/`);
+  - To ignore a specific folder named `src/func/test/`, simply add the folder path on a newline (simply `src/func/test/`);
 
-  - To ignore a precise file named `src/func/main.o`, simply add the file path on a newline (simply `src/func/main.o`);
+  - To ignore a specific file named `src/func/main.o`, simply add the file path on a newline (simply `src/func/main.o`);
 
-  - To ignore any file ending with .elf (like `main.elf`), simply add `*.elf`.
+  - To ignore any file ending with .elf (such as `main.elf`), simply add `*.elf` to the .gitignore.
 
-- To ignore the ST and the e-puck2_main-processor librairies, and all the build files, one's .gitignore should look like:
+- To ignore the ST and the e-puck2_main-processor librairies, and all the build files, one's .gitignore file should look like:
 
-    - either to [gitignore's content for TP1 or TP2](#gitignores-content-for-tps-using-st-library) if your code is using `ST library`
+    - either [gitignore's content for TP1 or TP2](#gitignores-content-for-tps-using-st-library) if your code is using `ST library`
 
-    - or to [gitignore's content for TP3 and following](#gitignores-content-for-tps-using-e-puck2_main-processor-library) if your code is using `e-puck2_main-processor` library
+    - or [gitignore's content for TP3 and following](#gitignores-content-for-tps-using-e-puck2_main-processor-library) if your code is using `e-puck2_main-processor` library
 
 >***
 
@@ -152,28 +152,28 @@ Read through the 2 following wiki pages:
 - [Presenting ChibiOS](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/ChibiOS-Presenting-ChibiOS)
 
 # Part 2 - Multi-threaded blinky demo
-- The code provided to you does several things:
-    - initializes the system
-    - configures a serial port to send data to computer
-    - configures the I2C (used by the IMU)
-    - configures the IMU
-    - writes the measurements from the IMU continuously at a given frequency to the serial port
-- 💡 To monitor what the EPuck2 sends via UART to computer, you must use a serial terminal. Consult [STM32F407 UART communication - Serial Monitor](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Communicating-with-the-EPuck2#stm32f407-uart-communication---serial-monitor) for more details
-- 💡 You will find in the **main.c** file two threads:
+- The code provided to you does several things. It:
+    - Initialises the system;
+    - Configures a serial port to send data to computer;
+    - Configures the I2C (used by the IMU);
+    - Configures the IMU;
+    - Writes the measurements from the IMU continuously at a given frequency to the serial port.
+- 💡 To monitor what the EPuck2 sends via UART to computer, you must use a serial terminal. Consult [STM32F407 UART communication - Serial Monitor](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Communicating-with-the-EPuck2#stm32f407-uart-communication---serial-monitor) for more details;
+- 💡 In **main.c**, you will find two threads:
     - **ThdFrontLed**
     - **ThdBodyLed**
-- The goal here is to see how to achieve the same result as in the TP1 (blink a led) but using threads rather than timers directly
-- It is much simpler because no timer has to be configured and the choice of frequency is very easy
-- You will also visualize on the oscilloscope the mechanisms used by ChibiOS to switch between the threads
+- The goal here is to see how once can achieve the same result as in TP1 (blinking a led) but using threads rather than timers directly;
+- It is much simpler because no timer has to be configured and the choice of frequency is very explicit;
+- You will also visualize on the oscilloscope the mechanisms used by ChibiOS to switch between the threads.
 
 > `Task 1`
->- Look at the two threads and understand what they do
+>- Look at the two threads and understand what they do;
 >- What is the difference between **chThdSleepUntilWindowed()** and **chThdSleepMilliseconds()** ?
 
 > `Task 2`
->- Compile and run the code on the e-puck2
+>- Compile and run the code on the e-puck2;
 >- Why are the leds not blinking ?
->- Resolve the problem and verify that **BODY_LED** and **FRONT_LED** are blinking (**FRONT_LED** will blink too fast and will simply seem to be turned on)
+>- Resolve the problem and check that **BODY_LED** and **FRONT_LED** are indeed blinking. Why is the **FRONT_LED** not seemingly blinking ?
 
 > `Task 3`
 >- Use the oscilloscope with the two test points of the e-puck2 to visualize the signals sent to the leds;
