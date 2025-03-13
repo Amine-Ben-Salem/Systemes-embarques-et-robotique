@@ -168,90 +168,89 @@ Read through the 2 following wiki pages:
 
 > `Task 1`
 >- Look at the two threads and understand what they do;
->- What is the difference between **chThdSleepUntilWindowed()** and **chThdSleepMilliseconds()** ?
+>- What is the difference between **chThdSleepUntilWindowed()** and **chThdSleepMilliseconds()**w?
 
 > `Task 2`
 >- Compile and run the code on the e-puck2;
->- Why are the leds not blinking ?
->- Resolve the problem and check that **BODY_LED** and **FRONT_LED** are indeed blinking. Why is the **FRONT_LED** not seemingly blinking ?
+>- Why are the leds not blinking?
+>- Resolve the problem and check that **BODY_LED** and **FRONT_LED** are indeed blinking. Why is the **FRONT_LED** not seemingly blinking?
 
 > `Task 3`
->- Use the oscilloscope with the two test points of the e-puck2 to visualize the signals sent to the leds;
->- The two test points are located under the right side of the e-puck2;
->- Only trust the writings under the PCB (B.L. and F.L for Bottom Led and Front Led respectively) and not BL and FL markings on the plastic lid of the e-puck2 to find the correspondence with bottom and front LEDs, as some of the engravings on the top-side are wrong; or simply F.L test point is ahead B.L one!
->- You must use the screw on top of your EPuck to connect at least one ground of the two probes.
+>- Use the oscilloscope on the two test points of the e-puck2 (located under the right side of the e-puck2) to visualise the signals sent to the leds;
+>- 💡 Only trust the writings under the PCB (B.L. and F.L for Bottom Led and Front Led respectively) and not BL and FL markings on the plastic lid of the e-puck2 to find the correspondence with bottom and front LEDs, as some of the engravings on the top-side are wrong;
+>- se the screw on top of your EPuck to connect at least one ground of the two probes;
 >- Is the frequency/period of the commutations correct?
 
 > `Task 4`
 >- Comment in the thread **ThdBodyLed** the first case (line 86) and uncomment the second case (lines 92-95)
->- What is the difference ?
->- How does change the period of the led controlled by the other thread ? Why ?
->- 💡 Hint : Look at **chconf.h** to understand what is happening
+>- What is the difference?
+>- How does it impact the period of the other led? Why do you observe this?
+>- 💡 Hint : **chconf.h** can help you understand what is happening.
 
 > `Task 5`
 >- Increase the priority of **ThdFrontLed** by 1
->- What has changed now ? Why ?
+>- What has changed now? Why?
 
 ## Critical thread zones
-It is sometimes useful to prevent the system to switch to another thread when we are in a critical zone that should imperatively be executed in one run, e.g when you require very strict timings. For this purpose, ChibiOS lets us **lock** and **unlock** the system with **chSysLock()** and **chSysUnlock()**. These functions are simply toggling the possibility of interrupting a thread interrupt, meaning we should be **⚠ careful when using these functions because other threads or interrupts could be delayed if the system is locked during too much time**.
+It is sometimes useful to prevent the system to switch to another thread when we are in a critical zone that should imperatively be executed in one run, e.g when you require very strict timings. For this purpose, ChibiOS lets us **lock** and **unlock** the system with **chSysLock()** and **chSysUnlock()**. These functions are simply toggling the possibility of interrupting a thread, meaning we should be **⚠ careful when using these functions because other threads or interrupts could be delayed if the system is locked during too much time**.
 
 > `Task 6`
->- Comment the case 2 (lines 92-95) and uncomment the case 3 (lines 102-106) in the thread **ThdBodyLed**
->- What is the result ? Why should we not do this ?
+>- Comment the case 2 (lines 92-95) and uncomment the case 3 (lines 102-106) in the thread **ThdBodyLed**;
+>- What is the result? Why should we not do this?
 
-- ⚠ After having answered the questions, comment again the case 3 and uncomment the case 1 in order to have a working code for the rest of the practical exercise
+- ⚠ After having answered the questions, comment again the case 3 and uncomment the case 1 to have a working code for the rest of the practical exercise
 
 # Part 3 - Inertial Measurement Unit (IMU)
 ## Introduction
-- In this section, you are going to use the IMU sensor **MPU 9250** to measure the acceleration and angular speeds of the robot e-puck2;
-- The interface to read values from this sensor is already implemented. The code uses the files **imu.*** to read the data of the IMU inside a thread. The low-level functions to interact with the IMU are located in the **mpu9250.*** files and finally the functions used to communicate over the I2C bus are located in the **i2c\_bus.*** files
+- In this section, you are going to use the IMU sensor **MPU 9250** to measure the acceleration and angular speeds of the e-puck2;
+- The interface to read values from this sensor is already implemented. The code uses the files **imu.*** to read the data of the IMU inside a thread. The low-level functions to interact with the IMU are located in the **mpu9250.*** files, and the functions used to communicate over the I2C bus are located in the **i2c\_bus.*** files
 
 ## MessageBus
 - In the first labs, you have probably used global variables (or equivalents) to transfer data between an interrupt routine and another function;
-- Here, a special mechanism is used to transfer the data between different threads which is called `Messagebus`. It uses lock mechanisms and advertises the threads that are waiting on data when new ones are available. If you look inside the thread **imu\_reader\_thd** you will find the function **messagebus\_topic\_publish()** which publishes the new values and in the main function, you will find the function **messagebus\_topic\_wait()** which pauses the thread (makes it **sleep**) until new values are available. There are other ways to do this, such as using semaphores, mutexes, inter-thread messages, etc but this lab explores messagebus in particular;
+- Here, a special mechanism is used to transfer data between different threads, called `Messagebus`. It uses lock mechanisms and advertises the threads that are waiting on data when new ones are available. If you look inside the thread **imu\_reader\_thd** you will find the function **messagebus\_topic\_publish()** which publishes the new values and in the main function, you will find the function **messagebus\_topic\_wait()** which pauses the thread (makes it **sleep**) until new values are available. Other ways of communicating data between threads include semaphores, mutexes, inter-thread messages, etc.;
 - Futher reading on messagebus is avaialble at https://github.com/e-puck2/msgbus.
 
 
 > `Task 7`\
->  Take a look at the source files and try to understand how the code configures and reads the IMU. For this you have really to explore all the libraries linked with the IMU (right click on the function call, then go to declaration, for instance). These include the imu.* and mpu9250.* files.
+>  Take a look at the source files and try to understand how the code configures and reads the IMU. Explore all the libraries linked with the IMU (right click on the function call, then go to declaration, for instance), including the imu.* and mpu9250.* files.
 
 ## Processing the IMU's data
-- If you looked carefully at the **imu.c** file, you should have seen two empty functions which are **imu\_compute\_offset()** and **imu\_compute\_units()**
-- The first one is used to get a given amount of measurements from the IMU and to compute an averaged offset value for all the axis of the accelerometer and of the gyroscope in order to use them later to have measurements without offsets (the IMU is not perfectly calibrated)
+- If you looked carefully at the **imu.c** file, you should have seen two empty functions which are **imu\_compute\_offset()** and **imu\_compute\_units()**;
+- The first one is used to get a given amount of measurements from the IMU and to compute an averaged offset value for all the axis of the accelerometer and of the gyroscope in order to use them later to have measurements without offsets (the IMU not being perfectly calibrated);
 - The second function is used to compute and store the raw measurements into readable units ($m/s^2$ for the accelerations and $rad/s$ for the gyroscope rates).
 
 > `Task 8`
->- Fill the function **imu\_compute\_offset()** to collect **nb\_samples** of measurements from the IMU, do an average of them and store them in the correct fields of the **imu\_values** structure declared at the beginning of the file **imu.c**
->- 💡 To read the IMU values, look at the main function and do the same
->- 💡 You can visualize the result by looking at what the e-puck2 is sending on the serial port [STM32F407 UART communication - Serial Monitor](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Communicating-with-the-EPuck2#stm32f407-uart-communication---serial-monitor)
->- 💡 Take care of which variable's type you will use for each variable in order to optimize the usage of memory. Use for example an **uint8\_t** variable if you only need to store numbers between 0 and 255
+>- Fill the function **imu\_compute\_offset()** to collect **nb\_samples** of measurements from the IMU, do an average of the samples and store it in the correct field of the **imu\_values** structure declared at the beginning of the file **imu.c**;
+>- 💡 To read the IMU values, you can get inspired by looking at the main function;
+>- 💡 You can visualise the result by looking at what the e-puck2 is sending on the serial port [STM32F407 UART communication - Serial Monitor](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Communicating-with-the-EPuck2#stm32f407-uart-communication---serial-monitor);
+>- 💡 Take care of which variable's type you will use for each variable in order to optimize the usage of memory. Use for example an **uint8\_t** variable if you only need to store numbers between 0 and 255.
 
 > `Task 9`
->- Now fill the function **imu\_compute\_units()** to convert the raw measurements of the accelerometer and of the gyroscope into the good units;
+>- Fill the **imu\_compute\_units()** function to convert the raw measurements of the accelerometer and of the gyroscope into human-readable units;
 >- Store the converted values in the correct fields of the **imu\_values** structure;
->- 💡 Don't forget to include the offset previously found to correct the raw measurement used;
+>- 💡 Don't forget to include the offset previously found to correct the raw measurement used!
 >- 💡 Look at the code to find how the IMU is configured and look at the function used to read the values (useful to deduce what is received from the IMU);
->- 💡 You can also find the [datasheet of the mpu9250](https://www.invensense.com/wp-content/uploads/2015/02/PS-MPU-9250A-01-v1.1.pdf) to deduce what represent the raw values (points **4.6** and **4.7**);
+>- 💡 You can also find the [datasheet of the mpu9250](https://www.invensense.com/wp-content/uploads/2015/02/PS-MPU-9250A-01-v1.1.pdf) to deduce what the raw values represent (points **4.6** and **4.7**);
 >- 💡 Check that you obtain the right values on the terminal program.
 
 ## Showing the gravity direction
-- Finally, if you look in the **main.c** file, you will see a nearly empty function called **show\_gravity()** which will be used to turn on or off the leds **LED1**, **LED3**, **LED5**, **LED7** depending on the orientation of the robot
-- For example if the robot is leaning forward, the **LED1** should be turned on and the others off
-- The function already have some blocs used to measure the execution time of a portion of code. Don't hesitate to use them to measure how many $\mu s$ your function uses, especially if you use trigonometric functions, which have a big computational cost
+- Finally, if you look in the **main.c** file, you will see a nearly empty function called **show\_gravity()** which will be used to turn on or off the leds **LED1**, **LED3**, **LED5**, **LED7** depending on the orientation of the robot;
+- For instance, when the robot is leaning forward, the **LED1** should be turned on and the others off;
+- The function already has some snippets used to measure the execution time of a portion of code. Don't hesitate to use it to measure how many $\mu s$ your function uses, especially if you use trigonometric functions that have a big computational cost.
 
 > `Task 10`
->- Fill the function **show\_gravity()** to show the orientation of the robot with the four LEDs
->- If you use trigonometric functions, don't forget to include math.h
->- Measure the time used by different portions of your code, especially the trigonometric part to see the difference of computational time
->- 💡 You can visualize the **time** variable with the debugger by pausing the code after it received the counter value of the timer used, or you can add a print function using **chprintf()** like in the main function
->- 💡 To find the functions provided by **math.h**, you can simply google the name of the library and find a list of the functions definitions
+>- Fill in the function **show\_gravity()** to show the orientation of the robot with the four LEDs, using the e-puck2_main-processor library;
+>- 💡 If you use trigonometric functions, don't forget to include math.h;
+>- Measure the time used by different portions of your code, especially the trigonometric part to observe the difference of computational time;
+>- 💡 You can visualise the **time** variable with the debugger by pausing the code after it received the counter value of the timer used, or you can add a print function using **chprintf()** like in the main function;
+>- 💡 To find the functions provided by **math.h**, you can simply google the name of the library and find a list of the functions definitions.
 
 > `Task 11`
 >- Invert the order of 2 lines of code `i2c_start()` (146) and `imu_start()` (147) in `main.c` and start again your program.
->- What do you see? In order to understand what is happening, you can pause your program and see the running code. Can you explain why the uC arrives in this code, ending in an infinite loop?
->- 💡 Consult the `Call stack`
->- Return these 2 lines as originally. Based on what you found previously, do you think the call of imu_start() is nevertheless made at the right place (or at the right time)? Can you explain?
->- 💡 Consult the `main.c` in e-puck2_main-processor/src folder.
+>- What do you see? In order to understand what is happening, you can pause your program and see the running code. Can you explain why the microcontroller arrives in this code, ending in an infinite loop?
+>- 💡 Consult the `Call stack` to see how the program ended in this loop;
+>- Revert the two lines as originally. Based on what you found previously, do you think the call of imu_start() is nevertheless made at the right place (or at the right time)? Can you explain?
+>- 💡 You can compare with how it is done in ```e-puck2_main-processor/src/main.c```.
 
 # Inspiration for the wiki
 >- From playembedded.org: [A detailed explanation of multithreading in ChibiOS/RT](https://www.playembedded.org/blog/explanation-multithreading-chibios)
