@@ -178,23 +178,17 @@ You can receive this page, already printed and cut, at the beginning of the TP, 
 >- You can use the function **chVTGetSystemTime()** which is already used to compute the sleep duration in the thread `PiRegulator`
 >- This measure uses the system tick of ChibiOS, so it counts in milliseconds
 >- As you don't need to be more precise, you can use it instead of a timer which is more precise
->- What happens to the capture time if you cover the camera with your hand ?
+>- What happens to the capture time if you cover the camera with your hand ? Or if you point it towards other dark areas ?
 >- 💡 Hint : You can use **chprintf()** to send some variables to the computer in order to know if your function works well or not
 >- Since you already are sending the images to the computer through the UART3 of the MCU with the dedicated functions showed before, you have 3 choices to use **chprintf()** :
->   1) Stop to send the images from the MCU and therefore stop the Python script on the computer side (close too the used serial port).    
-Then use **chprintf()** with **SD3** (UART3) and a serial terminal on the computer.    
-This solution is not very practical because you cannot see the 2 information simultaneously.
->   2) Continue to send images and use **chprintf()** with **SDU1** (USB). Then you must use a serial terminal on the computer to read these time measures.    
-This solution allows to see the 2 information simultaneously but requires the use of the Python script and a serial terminal. On the other hand, it is simple to implement.
+>   1) Stop sending the images from the MCU and therefore stop the Python script on the computer side. Then, use **chprintf()** with **SD3** (UART3) and a serial terminal on the computer. This solution is not very practical because you cannot see the 2 information simultaneously.
+>   2) Continue sending images and use **chprintf()** with **SDU1** (USB). Then you **must** use a serial terminal on the computer to read these time measures, or the code will not execute (USB communication is blocking). This solution allows to see the 2 information simultaneously but requires the use of the Python script and a serial terminal.
 >   3) Enhance the protocol of the Python script in order to be able to manage and display message for example by using another function like SendTextToComputer and its counterpart in the Python code.    
 This solution is interesting because it only requires the use of a Python script, but the protocol adaptation is a bit more complex.
 
-- The way the camera is configured is to send its images in a continuous way
-- Thus on the MCU, you read only when you want to get an image
-- One drawback of this behavior is the synchronization
-- If you want to read an image while an image is already being streamed by the camera, then the MCU waits the beginning of the next image to capture it and you lose time waiting for the image to begin
-- This is why you have a thread dedicated in the capture of the images
-- Like that, you can be sure the synchronization is kept and you work with the images on another thread
+- The way the camera is configured is to send its images in a continuous way, meaning the MCU reads images only when it wants to get an image;
+- One drawback of this behavior is the synchronization: If you want to read an image while an image is already being streamed by the camera, then the MCU waits the beginning of the next image to capture it and you lose time waiting for the image to begin;
+- This is why you have a thread dedicated in the capture of the images. This way, you can be sure the synchronization is kept and you work with the images on another thread
 
 > `Task 3`
 >- Add a sleep duration of 12ms into the thread `CaptureImage` to see the desynchronization
