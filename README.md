@@ -1,6 +1,6 @@
 # Introduction
 Welcome in lab 1 of MICRO-315! Please make sure you're comfortable with all the tools covered in the introduction lab : `VSCode IDE`, `pyenv` and `git` before starting with TP1.
-- `⏱ Duration`: 4 hours
+- `⏱ Duration`: 6 hours
 
 ## Goals
 - You will experiment the compilation process as you learned it during the lecture;
