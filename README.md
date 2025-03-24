@@ -1,6 +1,6 @@
 # Introduction
 Welcome to lab 3 of MICRO-315!
-- `⏱ Duration`: 4 hours
+- `⏱ Duration`: 6 hours
 
 ## Goals
 - Introduce the concept of an RTOS by using ChibiOS as an example;
