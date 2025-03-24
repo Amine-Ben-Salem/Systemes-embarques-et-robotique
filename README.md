@@ -1,7 +1,7 @@
 # Introduction
 Welcome to lab 4 of MICRO-315!
 
-- `⏱ Duration`: 4 hours
+- `⏱ Duration`: 6 hours
 
 ## Goals
 - The goal of this practical session is to implement a PI regulator in order to keep a given distance between the robot and a vertical black line printed on a white sheet by using the camera to detect it and measure the distance;
