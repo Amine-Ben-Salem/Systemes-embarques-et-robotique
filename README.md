@@ -1,6 +1,6 @@
 # Introduction
 Welcome to the second lab of MICRO-315!
-- `⏱ Duration`: 3 hours.
+- `⏱ Duration`: 5 hours.
 
 ## Goals
 - Generate a low-level library for the e-puck2 robot written in C;
