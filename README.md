@@ -178,7 +178,7 @@ The synchronisation between `CaptureImage` and `ProcessImage` works as follows:
 >   - 💡 Hint : You can use **chprintf()** to send some variables to the computer in order to know if your function works well or not.
 >- Since you already are sending the images to the computer through the UART3 of the MCU with the dedicated functions showed before, you have 3 choices to use **chprintf()** :
 >   1) Stop sending the images from the MCU and therefore stop the Python script on the computer side. Then, use **chprintf()** with **SD3** (UART3) and a serial terminal on the computer. This solution is not very practical because you cannot see the 2 information simultaneously;
->   2) Continue sending images and use **chprintf()** with **SDU1** (USB). Then you **must** use a serial terminal on the computer to read these time measures, or the code will not execute (USB communication is blocking). This solution allows to see the 2 information simultaneously but requires the use of the Python script and a serial terminal;
+>   2) Continue sending images on **SD3** and use **chprintf()** with **SDU1** (USB). Then you **must** use a serial terminal on the computer to read these time measures, or the code will not execute (USB communication is blocking). This solution allows to see the 2 information simultaneously but requires the use of the Python script and a serial terminal;
 >   3) Enhance the protocol of the Python script in order to be able to manage and display message for example by using another function like SendTextToComputer and its counterpart in the Python code.    
 This solution is interesting because it only requires the use of a Python script, but the protocol adaptation is a bit more complex.
 
