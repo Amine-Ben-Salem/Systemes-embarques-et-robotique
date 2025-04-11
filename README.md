@@ -159,7 +159,7 @@ The synchronisation between `CaptureImage` and `ProcessImage` works as follows:
 # Tasks
 > `Task 1`
 >- In the thread `ProcessImage`, use the code provided to read images from the camera and write a simple loop to extract one color of your choice from the images by doing bits manipulations;
->- Then, send them to the computer to visualise them. You need to send them relatively slowly if you don't want to loose bytes.
+>- Then, send them to the computer to visualise them. You need to send them relatively slowly if you don't want to lose bytes.
 >   - 💡 For example, you could only send one every other image
 >- Place the robot in front of the sheet as show on [Picture 1](#picture-1). You can receive this page, already printed and cut, at the beginning of the TP, but you can also find it in the pictures subdirectory if you wish to print it yourself.
 >
