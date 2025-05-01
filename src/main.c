@@ -70,7 +70,7 @@ int main(void)
     /* Infinite loop: used here for handling control commands sent from plotImage Python code */
     while (1) {
 		// read control commands
-        volatile uint8_t ctrl_cmd = chSequentialStreamGet((BaseSequentialStream *) &SD3);
+        volatile uint8_t ctrl_cmd = chSequentialStreamGet((BaseSequentialStream *) &SD3); // Fonction bloquante
 		switch (ctrl_cmd) {
 			case 'R':
 			case 'r':
