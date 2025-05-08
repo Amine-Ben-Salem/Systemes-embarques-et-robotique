@@ -6,6 +6,15 @@
 // But as 2 lines will be used, the value of the first line can be higher than PO8030_MAX_HEIGHT - 2
 #define USED_LINE 200   // Must be inside [0..478], according to the above explanations
 
+// Constants related to the image acquisition and processing
+#define IMAGE_BUFFER_SIZE		640
+#define WIDTH_SLOPE				5
+#define MIN_LINE_WIDTH			40
+#define PXTOCM					1570.0f //experimental value
+#define GOAL_DISTANCE 			10.0f
+#define MAX_DISTANCE 			25.0f
+
+
 //List of detection color
 typedef enum {
 	RED_COLOR,

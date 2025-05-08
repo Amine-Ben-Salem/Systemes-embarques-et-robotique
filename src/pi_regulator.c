@@ -4,9 +4,9 @@
 #include <usbcfg.h>
 #include <chprintf.h>
 #include <motors.h>
+#include <stdlib.h>
 
 #include "pi_regulator.h"
-#include "main.h"
 #include "process_image.h"
 
 static bool enabled_motors = false;
