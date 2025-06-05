@@ -9,8 +9,8 @@
 #define NB_SAMPLES_OFFSET     200
 
 messagebus_t bus;
-MUTEX_DECL(bus_lock);
-CONDVAR_DECL(bus_condvar);
+static MUTEX_DECL(bus_lock);
+static CONDVAR_DECL(bus_condvar);
 
 void panic_handler(const char *reason)
 {
