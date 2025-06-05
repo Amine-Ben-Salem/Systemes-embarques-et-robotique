@@ -386,7 +386,8 @@ block-8) the same implementation of the PI regulator function as [Code block 6](
 By reducing the frequency of the regulator, we degrade its effects on the system:
 - When the frequency is lower, Ki needs to be adapted in order to try to get the same results as with 100Hz (because the sum doesn't grow at the same rate!);
 - It is best to have a PI regulator that works at arund the same speed as the measurements, as slower speeds will decrease reactivity and higher speeds will waste computational resources;
-- Thus, here with 10Hz and the same Kp and Ki, we clearly see the reactions of the robot is slower than before and the effect of Ki is less visible.
+- With a sensor such as the camera that gives new measurements (images) with no fixed frequency (images take 38 to 76ms to be taken), we cannot simply pick the frequency of the sensor as synchronisity is not ensured. Instead, we pick a reasonable frequency (100Hz - 10ms) that ensures minimal waiting time between fetching of images, without wasting too many resources.
+- If we change 100Hz to 10Hz but keep the same Kp and Ki, we clearly see the reactions of the robot is slower than before and the effect of Ki is way less visible.
 
 # Task 11: Making the robot follow the line with rotation
 - You can see what has been added to achieve this in the code of Task 4 (Line detection function) and in the code of Task 6 (Writing a PI regulator)
