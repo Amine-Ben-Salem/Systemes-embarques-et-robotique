@@ -237,9 +237,6 @@ be committed)
         .python-version
 
 nothing added to commit but untracked files present (use "git add" to track)
-
-On branch main
-nothing to commit, working tree clean
 </pre></div>
 
 The local configuration of pyenv remains, and as it is not part of the project we will exclude it from version management as follows.
