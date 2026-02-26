@@ -190,12 +190,12 @@ To understand how machine code is generated, it is useful to understand how the 
 >### Table 2
 >| Option | Influence on compilation process | When is this option useful ? |
 >|---|---|---|
->| -O0 | type answer here | ... |
->| -O1 | ... | ... |
->| -O2 | ... | ... |
->| -O3 | ... | ... |
->| -funroll-loops | ... | ... |
->| -funroll-loops -O3 | ... | ... |
+>| -O0 | Optimization | ... |
+>| -O1 | Optimization | ... |
+>| -O2 | Optimization | ... |
+>| -O3 | Optimization | ... |
+>| -funroll-loops | Remove the for loops (one instruction) | Could be bad (fast) |
+>| -funroll-loops -O3 | + Optimization | ... |
 
 
 # Part 2 - STM32F4 Microcontroller and GPIO configuration
