@@ -2,6 +2,8 @@
 #include <system_clock_config.h>
 #include "gpio.h"
 #include "main.h"
+#include "timer.h"
+
 
 // Init function required by __libc_init_array
 void _init(void) {}

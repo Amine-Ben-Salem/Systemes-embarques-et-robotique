@@ -34,8 +34,8 @@ void TIM7_IRQHandler(void)
     *   As tested, only the workaround 3 is working well, then read back of CR must be done before leaving the ISR
     *
     */
-
-    /* do something ... */
+    
+    // CODE HERE !
 
     // Clear interrupt flag
     TIM7->SR &= ~TIM_SR_UIF;
