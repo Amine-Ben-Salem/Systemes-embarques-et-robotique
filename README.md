@@ -208,7 +208,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - 👉 [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2): EPuck2 documentation
 
 ## 2.1 Blink a LED automatically
-> `Task 1`
+> `Task 7`
 > - Use a simple delay function to make **LED7** blink in a while loop at 1 Hz
 > - Hints:
 >   - Consult the electrical schema of the e-puck2 to find the **LED7** IO pin
@@ -217,7 +217,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 💡 keep in mind it is possible to watch the state of the register when the code is running in the EPuck2 !
 
 ## 2.2 Blink only the Front LED
-> `Task 2`
+> `Task 8`
 >- Modify your code to blink only the 5mm red **FRONT_LED**
 >- Hints:
 >    - Consult the electrical schema of the e-puck2 to find the **FRONT_LED** IO pin
@@ -233,7 +233,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - 💡 Don’t forget to pause the debugger to be able to change the register value from the EmbSys Registers
 
 ## 2.3 Blink only the 4 Body LEDs
-> `Task 3`
+> `Task 9`
 >- Modify your code to blink only the 4 green **BODY_LEDs**
 >- Hints:
 >   - Consult the electrical schema of the e-puck2 to find the **BODY_LED** IO pin
@@ -241,7 +241,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 >   - Can you explain why this output topology is used for **BODY_LED** and not the same than the **LED7** one for example?
 
 ## 2.4 Blink many LEDs automatically with a circular pattern
-> `Task 4`
+> `Task 10`
 >- Blink the **LED1** → **LED3** → **LED5** → **LED7** with the following circular pattern sequence depending on the Selector state:
 >    - ON1→ON3→ON5→ON7→OFF1→OFF3→OFF5→OFF7 or
 >    - ON1→OFF1→ON3→OFF3→ON5→OFF5→ON7→OFF7
@@ -265,7 +265,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - The configuration of the timer will be done in the file *timer.c*
 
 ## 3.1 Configure TIM7 to have interrupts at 1Hz
-> `Task 5`
+> `Task 11`
 >- Look through the chapter 20 *Basic timers (TIM6 and TIM7)* in the Reference Manual to understand how to configure the **TIM7** timer
 >- Configure **TIM7** for an interrupt frequency of 1Hz
 >- Choose the correct timer prescaler **PSC** and reload value **ARR**
@@ -279,7 +279,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - In the timer interrupt you have to manually clear the update interrupt flag **UIF** in the timer status register **SR** (see *TIM6/TIM7* status register *(TIMx_SR)* Reference Manual page 708)
 
 ## 3.3 Toggle LED7 with TIM7 at 1Hz
-> `Task 6`
+> `Task 12`
 >- Write a code that toggles the LED 7 of the e-puck2 robot using timer 7 implemented in the file *timer.c*
 >- Hint:
 >    - Include the *timer.h* header in the *main.c* file
