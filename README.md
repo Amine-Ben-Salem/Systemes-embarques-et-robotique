@@ -157,9 +157,9 @@ To understand how machine code is generated, it is useful to understand how the 
 >### Table 1
 >| Option | Influence on compilation process | When is this option useful ? |
 >|---|---|---|
->| -Wreturn-type | type answer here | ... |
->| -Wunused-variable | ... | ... |
->| -Wall | ... | ... |
+>| -Wreturn-type | Outputs the return type of the functions  | useful when we have other functions than main |
+>| -Wunused-variable | Outputs all of the used variables | good |
+>| -Wall | Outputs all of the compilation warnings | good |
 
 > `Task 6`
 >- Understand the compiling options described in table [table 2](#table-2) on the following [code block](#code-block-4):
