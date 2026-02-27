@@ -241,11 +241,12 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 >- Hints:
 >    - Consult the electrical schema of the e-puck2 to find the **LED1**, **LED3**, **LED5** and the **Selector** IO pins
 >    - Create a function that returns the Selector states
->        - You must obviously configure the correct pins in the correct way to be able to read the Selector state
->        - You can then visualize the state of the Selector by looking at the IDR register of the related pins with the register tab when debugging
->    - Have a look on the comment close to the selector on the schema, can you explain it?
->    - Define different LED sequences depending on the Selector state
-- 💡 The e-puck2 is equipped with a selector that you can use to configure different modes
+>        - You must configure the correct GPIO pins in the correct way to be able to read the Selector state
+>        - You can visualise the state of the Selector by looking at the IDR register of the related pins in the `Cortex Peripherals` tab when debugging
+>    - Have a look at the comment close to the selector on the schematic, can you explain it?
+>    - Trigger the different LED sequences depending on the Selector state
+
+💡 The e-puck2 is equipped with a selector that you can use to configure different modes:
   <p float="left">
     <img src="pictures/Selector.png" alt="drawing" width="700"/>
   </p>
