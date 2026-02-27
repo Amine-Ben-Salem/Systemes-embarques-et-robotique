@@ -68,38 +68,32 @@ To understand how machine code is generated, it is useful to understand how the 
   - **-mcpu=cortex-m4** is an option used to specify the processor that will execute the code;
   - **-c** specifies to **not** do the linking step.
 - Compile the test.c file using the latter command in the terminal;
-- When executing the command, the shell searches for an executable named arm-none-eabi-gcc in the folder specified in the **PATH** variables;
-  - executing the command in the VSCode EPuck2 internal terminal should not run in errors as this terminal was configured to add the arm-none-eabi toolchain to the **PATH** variable;
-  - ⚠ However executing this command from any other terminal might lead to errors:
-
-    ```shell
-    arm-none-eabi-gcc -save-temps=obj -mcpu=cortex-m4 -c test.c -o test.o
-    
-    ```
+- When executing the command, the shell searches for an executable named arm-none-eabi-gcc in the folder specified in the **PATH** variables. Executing the command in the VSCode EPuck2 internal terminal should not run in errors as this terminal was configured to add the arm-none-eabi toolchain to the **PATH** variable;
+  - 💡 The **PATH** variable is used to store the location of all the known executables the terminal can call;
+- ⚠ However executing this command from any other terminal might lead to errors, typically:
 
     <div class="box">output console:<pre>
     'arm-none-eabi-gcc' is not recognized as an internal or external command, an executable program or a batch file.
     </pre></div>
 
-    - This error occurs when the terminal instance doesn't know what the command is;
-    - To solve the error, one needs to add the path to the folder containing the executable files in the **PATH** environment variable;
-        - 💡 The **PATH** variable is used to store the location of all the known executables the terminal can call;
-    - Type the following command (a bit different depending on the OS) to add the ARM toolchain command to the **PATH**:
+- This error occurs when the terminal instance doesn't know what the command is;
+- To solve the error, one needs to add the path to the folder containing the executable files in the **PATH** environment variable;
+- If you do not encounter this error, skip directly to Task 1. Otherwise, type the following command (a bit different depending on the OS) to add the ARM toolchain command to the **PATH**:
 
-      ### set PATH for Windows
-      <div class="box"><pre>
-      set PATH=C:\Users\username\AppData\Roaming\EPuck2_Utils\arm_gcc_toolchain\bin;%PATH%
-      </pre></div>
+    ### set PATH for Windows
+    <div class="box"><pre>
+    set PATH=C:\Users\username\AppData\Roaming\EPuck2_Utils\arm_gcc_toolchain\bin;%PATH%
+    </pre></div>
 
-      ### set PATH for MacOS and Linux
-      <div class="box"><pre>
-      export PATH=/Users/username/Applications/EPuck2_Utils/arm_gcc_toolchain/bin:$PATH
-      </pre></div>
-      
-    - ⚠ The exact path to the gcc-arm-none-eabi toolchain might depend on your installation;
-    - ⚠ This procedure is temporary, it applies only to this current existing terminal, meaning you will have to repeat this command if you open a new terminal window.
+    ### set PATH for MacOS and Linux
+    <div class="box"><pre>
+    export PATH=/Users/username/Applications/EPuck2_Utils/arm_gcc_toolchain/bin:$PATH
+    </pre></div>
     
-  🚀 Now the compilation command should execute correctly !
+- ⚠ The exact path to the gcc-arm-none-eabi toolchain might depend on your installation;
+- ⚠ This procedure is temporary, it applies only to this current existing terminal, meaning you will have to repeat this command if you open a new terminal window.
+
+🚀 Now the compilation command should execute correctly !
 
 
 > `Task 1`
