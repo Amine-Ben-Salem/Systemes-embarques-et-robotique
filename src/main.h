@@ -10,11 +10,11 @@
   BODY_LED		: GPIO? pin ?
 */
 #define LED1     	GPIOD, 5
-#define LED3     	// To fill
-#define LED5     	// To fill
-#define LED7     	// To fill
-#define FRONT_LED	// To fill
-#define BODY_LED	// To fill
+#define LED3     	GPIOD, 6
+#define LED5     	GPIOD, 10
+#define LED7     	GPIOD, 11
+#define FRONT_LED	GPIOD, 14
+#define BODY_LED	GPIOB, 2
 
 #define LED_USED	LED1
 
