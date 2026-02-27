@@ -207,6 +207,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 > - Hints:
 >   - Consult the electrical schematics of the e-puck2 to find the **LED7** IO pin
 >   - Adapt the current code to use LED7 rather than LED1
+>   - Complete the gpio_toggle function in gpio.c
 
 💡 Keep in mind it is possible to watch the state of the registers when the code is running in the e-puck2! These registers can be found under `Cortex Peripherals` in the `Run and Debug` window. 
 
