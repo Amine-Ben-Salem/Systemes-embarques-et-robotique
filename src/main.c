@@ -5,6 +5,9 @@
 #include "timer.h"
 #include "main.h"
 
+#define NUM_LEDS 4
+#define NUM_STEPS 8
+
 // Init function required by __libc_init_array
 void _init(void) {}
 
@@ -19,7 +22,7 @@ void delay(unsigned int n)
 /***************** LED SEQUENCES *****************/
 
 // LEDs sequences with order LED7, LED5, LED3, LED1
-static const uint8_t seq1[8][4] = {
+static const uint8_t seq1[NUM_STEPS][NUM_LEDS] = {
     {0, 0, 0, 1},	// ON1
 	{0, 0, 0, 0},	// OFF1
 	{0, 0, 1, 0},	// ON3
@@ -30,7 +33,7 @@ static const uint8_t seq1[8][4] = {
 	{0, 0, 0, 0},	// OFF7
 };
 
-static const uint8_t seq2[8][4] = {
+static const uint8_t seq2[NUM_STEPS][NUM_LEDS] = {
     {0, 0, 0, 1},	// ON1
 	{0, 0, 1, 1},	// ON3
     {0, 1, 1, 1},	// ON5
@@ -116,12 +119,12 @@ int main(void)
         	case 5: // Use Sequence 1
         		LEDs_update(seq1[sequence_pos]);
         		sequence_pos++;
-        		sequence_pos %= 8;
+        		sequence_pos %= NUM_STEPS;
 				break;
         	case 6: // Use Sequence 2
         		LEDs_update(seq2[sequence_pos]);
         		sequence_pos++;
-        		sequence_pos %= 8;
+        		sequence_pos %= NUM_STEPS;
 				break;
         	default:
 			break;

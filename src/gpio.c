@@ -80,6 +80,11 @@ void gpio_clear(GPIO_TypeDef *port, unsigned int pin)
     port->BSRR = (1 << (pin + 16));
 }
 
+bool gpio_read(GPIO_TypeDef *port, unsigned int pin)
+{
+    return (port->IDR & (1<<pin));
+}
+
 void gpio_toggle(GPIO_TypeDef *port, unsigned int pin)
 {
     if (port->ODR & (1<<pin)) {
@@ -87,9 +92,4 @@ void gpio_toggle(GPIO_TypeDef *port, unsigned int pin)
     } else {
     	gpio_set(port, pin);
     }
-}
-
-bool gpio_read(GPIO_TypeDef *port, unsigned int pin)
-{
-    return (port->IDR & (1<<pin));
 }
