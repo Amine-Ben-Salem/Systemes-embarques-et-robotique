@@ -205,26 +205,24 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 > `Task 7`
 > - Use a simple delay function to make **LED7** blink in a while loop at 1 Hz
 > - Hints:
->   - Consult the electrical schema of the e-puck2 to find the **LED7** IO pin
->   - Use the functions declared in *gpio.c* to modify the state of the pin on which the LED is connected, and create a function that generate a time delay using assembly nop instructions
+>   - Consult the electrical schematics of the e-puck2 to find the **LED7** IO pin
+>   - Adapt the current code to use LED7 rather than LED1
 
-💡 keep in mind it is possible to watch the state of the register when the code is running in the EPuck2 !
+💡 Keep in mind it is possible to watch the state of the registers when the code is running in the e-puck2! These registers can be found under `Cortex Peripherals` in the `Run and Debug` window. 
 
 ## 2.2 Blink only the Front LED
 > `Task 8`
->- Modify your code to blink only the 5mm red **FRONT_LED**
->- Hints:
->    - Consult the electrical schema of the e-puck2 to find the **FRONT_LED** IO pin
->    - If the LED doesn’t blink, compare the LED driving topology with the previous one and try to play with the **PUPDR** and **OTYPER** GPIO registers from the EmbSys Registers tabular
->    - Use the oscilloscope to measure the voltage level on the FRONT_LED test point, under the marked **FL** on the transparent cover (see below)
->    - 💡 **You can connect the GND to the screw that holds the cover**
->    - Describe the influence of both registers and try to explain the situation
->    - Adapt your code for this Output topology
->    - Take the opportunity to use the oscilloscope to measure the influence of 2 extreme values of **OSPEEDR** configuration for this GPIO and take a plot of both for rising and falling edges
+> - Consult the electrical schematics of the e-puck2 to find the **FRONT_LED** IO pin and modify your code to blink only the 5mm red **FRONT_LED**
+> - If the LED doesn’t blink, compare the LED driving topology with the previous one and try to play with the **PUPDR** and **OTYPER** GPIO registers from the `Cortex Peripherals` tabular
+>    - 💡 Don’t forget to pause the debugger to be able to edit register values from the `Cortex Peripherals` tabular
+> - Use the oscilloscope to measure the voltage level on the FRONT_LED test point, under the marked **FL** on the transparent cover (see below)
+> - 💡 **You can connect the GND to the screw that holds the cover**
+> - Describe the influence of both registers and try to explain the situation
+> - Adapt your code for this Output topology
+> - Take the opportunity to use the oscilloscope to measure the influence of 2 extreme values of **OSPEEDR** configuration for this GPIO and take a plot of both for rising and falling edges
 <p float="left">
   <img src="pictures/TestPoint.jpg" alt="drawing" width="700"/>
 </p>
-- 💡 Don’t forget to pause the debugger to be able to change the register value from the EmbSys Registers
 
 ## 2.3 Blink only the 4 Body LEDs
 > `Task 9`
