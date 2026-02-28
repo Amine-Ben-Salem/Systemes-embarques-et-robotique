@@ -30,20 +30,20 @@ void blink2(GPIO_TypeDef *port, unsigned int pin,unsigned int n)
     delay(SystemCoreClock/n);
 }
 
-void sequence1()
+void sequence1(unsigned int n)
 {
-    blink1(LED1,160);
-    blink1(LED3,160);
-    blink1(LED5,160);
-    blink1(LED7,160);
+    blink1(LED1,n);
+    blink1(LED3,n);
+    blink1(LED5,n);
+    blink1(LED7,n);
 }
 
-void sequence2()
+void sequence2(unsigned int n)
 {
-    blink2(LED1,160);
-    blink2(LED3,160);
-    blink2(LED5,160);
-    blink2(LED7,160);
+    blink2(LED1,n);
+    blink2(LED3,n);
+    blink2(LED5,n);
+    blink2(LED7,n);
 }
 
 int main(void)
@@ -63,7 +63,8 @@ int main(void)
     gpio_config_output_pushpull(LED7);
 
     while (1) {
-        sequence1();
-        sequence2();
+        sequence1(50);
+        sequence2(50);
+        sequence2(50);
     }
 }
