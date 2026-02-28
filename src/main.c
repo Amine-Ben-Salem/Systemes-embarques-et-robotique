@@ -16,6 +16,36 @@ void delay(unsigned int n)
     }
 }
 
+void blink1(GPIO_TypeDef *port, unsigned int pin,unsigned int n)
+{
+    gpio_toggle(port,pin);
+    delay(SystemCoreClock/n);
+    gpio_toggle(port,pin);
+    delay(SystemCoreClock/n);
+}
+
+void blink2(GPIO_TypeDef *port, unsigned int pin,unsigned int n)
+{
+    gpio_toggle(port,pin);
+    delay(SystemCoreClock/n);
+}
+
+void sequence1()
+{
+    blink1(LED1,160);
+    blink1(LED3,160);
+    blink1(LED5,160);
+    blink1(LED7,160);
+}
+
+void sequence2()
+{
+    blink2(LED1,160);
+    blink2(LED3,160);
+    blink2(LED5,160);
+    blink2(LED7,160);
+}
+
 int main(void)
 {
     SystemClock_Config();
@@ -33,24 +63,7 @@ int main(void)
     gpio_config_output_pushpull(LED7);
 
     while (1) {
-        gpio_toggle(LED1);
-        delay(SystemCoreClock/160);
-        gpio_toggle(LED1);
-        delay(SystemCoreClock/160);
-
-        gpio_toggle(LED3);
-        delay(SystemCoreClock/160);
-        gpio_toggle(LED3);
-        delay(SystemCoreClock/160);
-
-        gpio_toggle(LED5);
-        delay(SystemCoreClock/160);
-        gpio_toggle(LED5);
-        delay(SystemCoreClock/160);
-
-        gpio_toggle(LED7);
-        delay(SystemCoreClock/160);
-        gpio_toggle(LED7);
-        delay(SystemCoreClock/160);
+        sequence1();
+        sequence2();
     }
 }
