@@ -66,5 +66,7 @@ int main(void)
         sequence1(50);
         sequence2(50);
         sequence2(50);
+        blink1(BODY_LED,32);
+        blink1(BODY_LED,32);
     }
 }
