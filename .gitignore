@@ -27,3 +27,4 @@ build/
 
 # Windows specific files but always use if another user can work under Windows
 Thumbs.db
+.vscode/settings.json
