@@ -68,38 +68,32 @@ To understand how machine code is generated, it is useful to understand how the 
   - **-mcpu=cortex-m4** is an option used to specify the processor that will execute the code;
   - **-c** specifies to **not** do the linking step.
 - Compile the test.c file using the latter command in the terminal;
-- When executing the command, the shell searches for an executable named arm-none-eabi-gcc in the folder specified in the **PATH** variables;
-  - executing the command in the VSCode EPuck2 internal terminal should not run in errors as this terminal was configured to add the arm-none-eabi toolchain to the **PATH** variable;
-  - ⚠ However executing this command from any other terminal might lead to errors:
-
-    ```shell
-    arm-none-eabi-gcc -save-temps=obj -mcpu=cortex-m4 -c test.c -o test.o
-    
-    ```
+- When executing the command, the shell searches for an executable named arm-none-eabi-gcc in the folder specified in the **PATH** variables. Executing the command in the VSCode EPuck2 internal terminal should not run in errors as this terminal was configured to add the arm-none-eabi toolchain to the **PATH** variable;
+  - 💡 The **PATH** variable is used to store the location of all the known executables the terminal can call;
+- ⚠ However executing this command from any other terminal might lead to errors, typically:
 
     <div class="box">output console:<pre>
     'arm-none-eabi-gcc' is not recognized as an internal or external command, an executable program or a batch file.
     </pre></div>
 
-    - This error occurs when the terminal instance doesn't know what the command is;
-    - To solve the error, one needs to add the path to the folder containing the executable files in the **PATH** environment variable;
-        - 💡 The **PATH** variable is used to store the location of all the known executables the terminal can call;
-    - Type the following command (a bit different depending on the OS) to add the ARM toolchain command to the **PATH**:
+- This error occurs when the terminal instance doesn't know what the command is;
+- To solve the error, one needs to add the path to the folder containing the executable files in the **PATH** environment variable;
+- If you do not encounter this error, skip directly to Task 1. Otherwise, type the following command (a bit different depending on the OS) to add the ARM toolchain command to the **PATH**:
 
-      ### set PATH for Windows
-      <div class="box"><pre>
-      set PATH=C:\Users\username\AppData\Roaming\EPuck2_Utils\arm_gcc_toolchain\bin;%PATH%
-      </pre></div>
+    ### set PATH for Windows
+    <div class="box"><pre>
+    set PATH=C:\Users\username\AppData\Roaming\EPuck2_Utils\arm_gcc_toolchain\bin;%PATH%
+    </pre></div>
 
-      ### set PATH for MacOS and Linux
-      <div class="box"><pre>
-      export PATH=/Users/username/Applications/EPuck2_Utils/arm_gcc_toolchain/bin:$PATH
-      </pre></div>
-      
-    - ⚠ The exact path to the gcc-arm-none-eabi toolchain might depend on your installation;
-    - ⚠ This procedure is temporary, it applies only to this current existing terminal, meaning you will have to repeat this command if you open a new terminal window.
+    ### set PATH for MacOS and Linux
+    <div class="box"><pre>
+    export PATH=/Users/username/Applications/EPuck2_Utils/arm_gcc_toolchain/bin:$PATH
+    </pre></div>
     
-  🚀 Now the compilation command should execute correctly !
+- ⚠ The exact path to the gcc-arm-none-eabi toolchain might depend on your installation;
+- ⚠ This procedure is temporary, it applies only to this current existing terminal, meaning you will have to repeat this command if you open a new terminal window.
+
+🚀 Now the compilation command should execute correctly !
 
 
 > `Task 1`
@@ -208,32 +202,31 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - 👉 [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2): EPuck2 documentation
 
 ## 2.1 Blink a LED automatically
-> `Task 1`
+> `Task 7`
 > - Use a simple delay function to make **LED7** blink in a while loop at 1 Hz
 > - Hints:
->   - Consult the electrical schema of the e-puck2 to find the **LED7** IO pin
->   - Use the functions declared in *gpio.c* to modify the state of the pin on which the LED is connected, and create a function that generate a time delay using assembly nop instructions
+>   - Consult the electrical schematics of the e-puck2 to find the **LED7** IO pin
+>   - Adapt the current code to use LED7 rather than LED1
+>   - Complete the gpio_toggle function in gpio.c
 
-💡 keep in mind it is possible to watch the state of the register when the code is running in the EPuck2 !
+💡 Keep in mind it is possible to watch the state of the registers when the code is running in the e-puck2! These registers can be found under `Cortex Peripherals` in the `Run and Debug` window. 
 
 ## 2.2 Blink only the Front LED
-> `Task 2`
->- Modify your code to blink only the 5mm red **FRONT_LED**
->- Hints:
->    - Consult the electrical schema of the e-puck2 to find the **FRONT_LED** IO pin
->    - If the LED doesn’t blink, compare the LED driving topology with the previous one and try to play with the **PUPDR** and **OTYPER** GPIO registers from the EmbSys Registers tabular
->    - Use the oscilloscope to measure the voltage level on the FRONT_LED test point, under the marked **FL** on the transparent cover (see below)
->    - 💡 **You can connect the GND to the screw that holds the cover**
->    - Describe the influence of both registers and try to explain the situation
->    - Adapt your code for this Output topology
->    - Take the opportunity to use the oscilloscope to measure the influence of 2 extreme values of **OSPEEDR** configuration for this GPIO and take a plot of both for rising and falling edges
+> `Task 8`
+> - Consult the electrical schematics of the e-puck2 to find the **FRONT_LED** IO pin and modify your code to blink only the 5mm red **FRONT_LED**
+> - If the LED doesn’t blink, compare the LED driving topology with the previous one and try to play with the **PUPDR** and **OTYPER** GPIO registers from the `Cortex Peripherals` tabular
+>    - 💡 Don’t forget to pause the debugger to be able to edit register values from the `Cortex Peripherals` tabular
+> - Use the oscilloscope to measure the voltage level on the FRONT_LED test point, under the marked **FL** on the transparent cover (see below)
+> - 💡 **You can connect the GND to the screw that holds the cover**
+> - Describe the influence of both registers and try to explain the situation
+> - Adapt your code for this Output topology
+> - Take the opportunity to use the oscilloscope to measure the influence of 2 extreme values of **OSPEEDR** configuration for this GPIO and take a plot of both for rising and falling edges
 <p float="left">
   <img src="pictures/TestPoint.jpg" alt="drawing" width="700"/>
 </p>
-- 💡 Don’t forget to pause the debugger to be able to change the register value from the EmbSys Registers
 
 ## 2.3 Blink only the 4 Body LEDs
-> `Task 3`
+> `Task 9`
 >- Modify your code to blink only the 4 green **BODY_LEDs**
 >- Hints:
 >   - Consult the electrical schema of the e-puck2 to find the **BODY_LED** IO pin
@@ -241,18 +234,19 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 >   - Can you explain why this output topology is used for **BODY_LED** and not the same than the **LED7** one for example?
 
 ## 2.4 Blink many LEDs automatically with a circular pattern
-> `Task 4`
+> `Task 10`
 >- Blink the **LED1** → **LED3** → **LED5** → **LED7** with the following circular pattern sequence depending on the Selector state:
 >    - ON1→ON3→ON5→ON7→OFF1→OFF3→OFF5→OFF7 or
 >    - ON1→OFF1→ON3→OFF3→ON5→OFF5→ON7→OFF7
 >- Hints:
 >    - Consult the electrical schema of the e-puck2 to find the **LED1**, **LED3**, **LED5** and the **Selector** IO pins
 >    - Create a function that returns the Selector states
->        - You must obviously configure the correct pins in the correct way to be able to read the Selector state
->        - You can then visualize the state of the Selector by looking at the IDR register of the related pins with the register tab when debugging
->    - Have a look on the comment close to the selector on the schema, can you explain it?
->    - Define different LED sequences depending on the Selector state
-- 💡 The e-puck2 is equipped with a selector that you can use to configure different modes
+>        - You must configure the correct GPIO pins in the correct way to be able to read the Selector state
+>        - You can visualise the state of the Selector by looking at the IDR register of the related pins in the `Cortex Peripherals` tab when debugging
+>    - Have a look at the comment close to the selector on the schematic, can you explain it?
+>    - Trigger the different LED sequences depending on the Selector state
+
+💡 The e-puck2 is equipped with a selector that you can use to configure different modes:
   <p float="left">
     <img src="pictures/Selector.png" alt="drawing" width="700"/>
   </p>
@@ -265,7 +259,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - The configuration of the timer will be done in the file *timer.c*
 
 ## 3.1 Configure TIM7 to have interrupts at 1Hz
-> `Task 5`
+> `Task 11`
 >- Look through the chapter 20 *Basic timers (TIM6 and TIM7)* in the Reference Manual to understand how to configure the **TIM7** timer
 >- Configure **TIM7** for an interrupt frequency of 1Hz
 >- Choose the correct timer prescaler **PSC** and reload value **ARR**
@@ -279,7 +273,7 @@ For the rest of the lab, you will need the documentation from STM (user guide an
 - In the timer interrupt you have to manually clear the update interrupt flag **UIF** in the timer status register **SR** (see *TIM6/TIM7* status register *(TIMx_SR)* Reference Manual page 708)
 
 ## 3.3 Toggle LED7 with TIM7 at 1Hz
-> `Task 6`
+> `Task 12`
 >- Write a code that toggles the LED 7 of the e-puck2 robot using timer 7 implemented in the file *timer.c*
 >- Hint:
 >    - Include the *timer.h* header in the *main.c* file

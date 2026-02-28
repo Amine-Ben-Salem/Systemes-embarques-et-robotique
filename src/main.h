@@ -3,12 +3,11 @@
 
 /* LEDs that can be used in this TP1
   LED1 			: GPIOD pin 5
-  LED3 			: GPIOD pin 6
-  LED5 			: GPIOD pin 10
-  LED7 			: GPIOD pin 11
-  FRONT_LED 	: GPIOD pin 14
-WARNING : Not on the same port !!
-  BODY_LED		: GPIOB pin 2
+  LED3 			: GPIO? pin ?
+  LED5 			: GPIO? pin ?
+  LED7 			: GPIO? pin ?
+  FRONT_LED 	: GPIO? pin ?
+  BODY_LED		: GPIO? pin ?
 */
 #define LED1     	GPIOD, 5
 #define LED3     	GPIOD, 6
@@ -18,6 +17,6 @@ WARNING : Not on the same port !!
 #define BODY_LED	GPIOB, 2
 
 
-#define LED_USED	LED7 
+#define LED_USED	LED1
 
 #endif /* MAIN_H_ */
