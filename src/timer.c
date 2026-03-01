@@ -37,7 +37,7 @@ void TIM7_IRQHandler(void)
     */
     
     // CODE HERE !
-    blink1(LED7,32);
+    blink1(BODY_LED,64);
     // Clear interrupt flag
     TIM7->SR &= ~TIM_SR_UIF;
     TIM7->SR;	// Read back in order to ensure the effective IF clearing

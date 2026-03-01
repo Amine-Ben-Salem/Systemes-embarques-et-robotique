@@ -64,10 +64,7 @@ int main(void)
     timer7_start();
     
     while (1) {
-        sequence1(50);
-        sequence2(50);
-        sequence2(50);
-        blink1(BODY_LED,32);
-        blink1(BODY_LED,32);
+        // sequence1(16);
+        sequence2(32);
     }
 }
