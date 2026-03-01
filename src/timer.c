@@ -1,9 +1,10 @@
 #include <stm32f4xx.h>
 #include "gpio.h"
+#include "main.h"
 
-#define TIMER_CLOCK 0    	// TODO: configure APB1 clock
-#define PRESCALER   0       // TODO: configure timer frequency
-#define COUNTER_MAX 0       // TODO: configure timer max counter
+#define TIMER_CLOCK 84000000    	// TODO: configure APB1 clock
+#define PRESCALER   (TIMER_CLOCK/10000)       // TODO: configure timer frequency
+#define COUNTER_MAX 10000       // TODO: configure timer max counter
 
 void timer7_start(void)
 {
@@ -36,7 +37,7 @@ void TIM7_IRQHandler(void)
     */
     
     // CODE HERE !
-
+    blink1(LED7,32);
     // Clear interrupt flag
     TIM7->SR &= ~TIM_SR_UIF;
     TIM7->SR;	// Read back in order to ensure the effective IF clearing

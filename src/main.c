@@ -61,7 +61,8 @@ int main(void)
     gpio_config_output_pushpull(LED3);
     gpio_config_output_pushpull(LED5);
     gpio_config_output_pushpull(LED7);
-
+    timer7_start();
+    
     while (1) {
         sequence1(50);
         sequence2(50);

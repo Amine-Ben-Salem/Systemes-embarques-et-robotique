@@ -17,6 +17,8 @@ WARNING : Not on the same port !!
 #define FRONT_LED	GPIOD, 14
 #define BODY_LED	GPIOB, 2
 
+void blink1(GPIO_TypeDef *port, unsigned int pin,unsigned int n);
+
 
 #define LED_USED	LED7 
 
