@@ -2,7 +2,7 @@
 #include "gpio.h"
 #include "main.h"  // Here only for internal use of BODY_LED but a call-back will be preferable!!
 
-#define TIMER_CLOCK         84000000    // APB1 clock
+#define TIMER_CLOCK         84000000    // APB1 timers clock
 #define PRESCALER_TIM7      8400        // timer frequency: 10kHz
 #define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
 
