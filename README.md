@@ -597,6 +597,12 @@ CSRC = main.c gpio.c selector.c
 ```
 
 # Task 11: Configure the timer TIM7 to have interrupts at 1Hz and blink LED7
+Because TIM7 is wired to the APB1 bus, its initial clock frequency is 84 MHz. Indeed, the APB1 bus is configured with a prescaler of 4 to obtain a frequency of 42MHz from the 168MHz system clock, meaning all timer clocks on APB1 have a frequency of double the bus frequency (see Figure 21 from ST Reference Manual).
+
+<p float="left">
+  <img src="pictures/ClockTree.png" alt="drawing" width="500"/>
+</p>
+
 >### Code block 14
 ```c
 //main.c
@@ -643,7 +649,7 @@ int main(void)
 #include "gpio.h"
 #include "main.h"  // Here only for internal use of BODY_LED but a call-back will be preferable!!
 
-#define TIMER_CLOCK         84000000    // APB1 clock
+#define TIMER_CLOCK         84000000    // APB1 timer clock
 #define PRESCALER_TIM7      8400        // timer frequency: 10kHz
 #define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
 
