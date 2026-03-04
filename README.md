@@ -66,15 +66,14 @@ During TP1, you used a timer and an interrupt routine to toggle a LED with a giv
 >   - Use this number in the reference manual (Sec 8.4.10) to identify how to set **AFRH14**
 
 
-- The GPIO is now configured! Now let's configure the **Timer4** and **Channel 3** to obtain the desired PWM on PD14;
-- The **Timer 4** should be configured similarly to what was done in Lab 1 with **Timer 6**;
+- The GPIO is now configured! Now let's configure the **Timer4** and **Channel 3** to obtain the desired PWM on PD14. Because they are on the same bus, **Timer 4** can be configured similarly to how **Timer 7** was configured in TP1;
 - 💡 Find help on the [PWM wiki](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/STM32-PWM) to configure the timer;
 
 > `Task 3`
 >- Determine the **Prescaler** and **Counter maximum** value for **Timer 4**
 >- The blinking of the LED should be fast (something around **80 - 100Hz**) in order to not be visible to the human eye
 
-- The final step: configure the **Channel 3** of **Timer4** for **Output Compare**;
+- The final step: configuring **Channel 3** of **Timer4** for **Output Compare**;
 
 > `Task 4`
 >- Configure the three registers of **TIM4**: **CCMR2**, **CCR3**, **CCER** in order to obtain the PWM signal on pin 14
