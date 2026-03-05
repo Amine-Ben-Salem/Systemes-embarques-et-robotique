@@ -56,10 +56,10 @@ void gpio_config_output_af_pushpull(GPIO_TypeDef *port, unsigned int pin, uint8_
     // Alternate function number
     if(pin < 8){
         //set on the AFRL register (pin 0 to 7)
-        port->AFR[0] |= (af_number << (pin * 4));
+        port->AFR[0] = (port->AFR[0] & ~(15 << (pin * 4))) | (af_number << (pin * 4));
     }else{
         //set on the AFRH register (pin 8 to 15)
-        port->AFR[1] |= (af_number << ((pin - 8) * 4));
+        port->AFR[1] = (port->AFR[1] & ~(15 << ((pin-8) * 4))) | (af_number << ((pin - 8) * 4));
     }
 
     // Output type pushpull : OTy = 0
