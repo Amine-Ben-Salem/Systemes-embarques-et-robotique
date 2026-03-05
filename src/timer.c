@@ -86,7 +86,7 @@ void timer4_set_duty_cycle(float percentage)
    TIM4->CCR3  = (uint16_t)(percentage * COUNTER_MAX_TIM4);//Value of the pulse (related to the Duty-Cycle)
 }
 
-// // Timer 7 Interrupt Service Routine
+// // Timer 4 Interrupt Service Routine
 void TIM4_IRQHandler(void)
 {
 	/*
