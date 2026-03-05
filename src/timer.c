@@ -61,10 +61,10 @@ void timer4_PWM_start(uint16_t valuePulse)
     TIM4->ARR = COUNTER_MAX_TIM4 - 1;   // Note: timer reload takes 1 cycle, thus -1
 
     // configure Output Compare
-    TIM4->CCMR2 |=(0x6U << TIM_CCMR2_OC3M_Pos); //Output Compare 3 Mode PWM1
+    TIM4->CCMR2 |=(0x6U << TIM_CCMR2_OC3M_Pos); // Output Compare 3 Mode PWM1
     TIM4->CCMR2 |= TIM_CCMR2_OC3PE; // Output Compare 3 Preload enable
-    TIM4->CCR3  = valuePulse; 		//Value of the pulse (related to the Duty-Cycle)
-    TIM4->CCER |= TIM_CCER_CC3E; 	//Output state enable
+    TIM4->CCR3  = valuePulse; 		// Value of the pulse (related to the Duty-Cycle)
+    TIM4->CCER |= TIM_CCER_CC3E; 	// Output state enable
 
     //Enable Timer
     TIM4->CR1 |= TIM_CR1_CEN;   	// enable timer
