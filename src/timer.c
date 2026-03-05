@@ -9,6 +9,9 @@
 #define PRESCALER_TIM7      8400        // timer frequency: 10kHz
 #define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
 
+#define PRESCALER_TIM6      8400        // timer frequency: 10kHz
+#define COUNTER_MAX_TIM6    10000       // timer max counter -> 1Hz
+
 void timer7_start(void)
 {
     // Enable TIM7 clock
@@ -24,8 +27,25 @@ void timer7_start(void)
     TIM7->CR1 |= TIM_CR1_CEN;            // Enable timer
 }
 
-// Timer 7 Interrupt Service Routine
-void TIM7_IRQHandler(void)
+// Timer 6 START
+
+void timer6_start(void)
+{
+    // Enable TIM6 clock
+    RCC->APB1ENR |= RCC_APB1ENR_TIM7EN;
+
+    // Enable TIM6 interrupt vector
+    NVIC_EnableIRQ(TIM6_DAC_IRQn);
+
+    // Configure TIM6
+    TIM6->PSC = PRESCALER_TIM6 - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
+    TIM6->ARR = COUNTER_MAX_TIM6 - 1;    // Note: timer reload takes 1 cycle, thus -1
+    TIM6->DIER |= TIM_DIER_UIE;          // Enable update interrupt
+    TIM6->CR1 |= TIM_CR1_CEN;            // Enable timer
+}
+
+// Timer 6 Interrupt Service Routine
+void TIM6_IRQHandler(void)
 {
     /*
     *
@@ -47,6 +67,9 @@ void TIM7_IRQHandler(void)
     TIM7->SR;	// Read back in order to ensure the effective IF clearing
 }
 
+// Timer 6 END
+
+// Timer 4 START
 
 void timer4_PWM_start(uint16_t valuePulse)
 {
@@ -108,3 +131,6 @@ void TIM4_IRQHandler(void)
     TIM4->SR &= ~TIM_SR_UIF;
     TIM4->SR;	// Read back in order to ensure the effective IF clearing
 }
+
+// Timer 4 END
+
