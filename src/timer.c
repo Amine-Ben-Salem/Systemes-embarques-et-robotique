@@ -3,31 +3,50 @@
 #include "main.h"  // Here only for internal use of BODY_LED but a call-back will be preferable!!
 
 #define TIMER_CLOCK         84000000    // APB1 timers clock
-#define PRESCALER_TIM7      8400        // timer frequency: 10kHz
-#define COUNTER_MAX_TIM7    10000       // timer max counter -> 1Hz
+#define PRESCALER_TIM4      2100        // timer frequency: 10kHz
+#define COUNTER_MAX_TIM4    500       // timer max counter -> 80Hz
 
-void timer7_start(void)
+void timer4_PWM_start(uint16_t valuePulse)
 {
-    // Enable TIM7 clock
-    RCC->APB1ENR |= RCC_APB1ENR_TIM7EN;
 
-    // Enable TIM7 interrupt vector
-    NVIC_EnableIRQ(TIM7_IRQn);
+   if(valuePulse > COUNTER_MAX_TIM4){
+       valuePulse = COUNTER_MAX_TIM4;
+   }
+   // enable TIM4 clock
+   RCC->APB1ENR |= RCC_APB1ENR_TIM4EN;
 
-    // Configure TIM7
-    TIM7->PSC = PRESCALER_TIM7 - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
-    TIM7->ARR = COUNTER_MAX_TIM7 - 1;    // Note: timer reload takes 1 cycle, thus -1
-    TIM7->DIER |= TIM_DIER_UIE;          // Enable update interrupt
-    TIM7->CR1 |= TIM_CR1_CEN;            // Enable timer
+   // configure TIM4 PSC and CNT
+   TIM4->PSC = PRESCALER_TIM4 - 1;     // Note: final timer clock  = timer clock / (prescaler + 1)
+   TIM4->ARR = COUNTER_MAX_TIM4 - 1;   // Note: timer reload takes 1 cycle, thus -1
+
+   // configure Output Compare
+   TIM4->CCMR2 |=(0x6U << TIM_CCMR2_OC3M_Pos); //Output Compare 3 Mode PWM1
+   TIM4->CCMR2 |= TIM_CCMR2_OC3PE; // Output Compare 3 Preload enable
+   TIM4->CCR3  = valuePulse;     //Value of the pulse (related to the Duty-Cycle)
+   TIM4->CCER |= TIM_CCER_CC3E;  //Output state enable
+
+   //Enable Timer
+   TIM4->CR1 |= TIM_CR1_CEN;     // enable timer
 }
 
 /*
 *   Commented because used for the motors
 */
 
+//percentage between 0 and 1
+void timer4_set_duty_cycle(float percentage)
+{
+   if(percentage > 1){
+       percentage = 1;
+   }else if(percentage < 0){
+       percentage = 0;
+   }
+   TIM4->CCR3  = (uint16_t)(percentage * COUNTER_MAX_TIM4);//Value of the pulse (related to the Duty-Cycle)
+}
+
 // // Timer 7 Interrupt Service Routine
-// void TIM7_IRQHandler(void)
-// {
+void TIM4_IRQHandler(void)
+{
 	/*
 	*
 	*   BEWARE !!
@@ -40,10 +59,10 @@ void timer7_start(void)
 	*
 	*/
 
-//     /* do something ... */
-//     gpio_toggle(BODY_LED);
+    /* do something ... */
+    gpio_toggle(BODY_LED);
 
-//     // Clear interrupt flag
-//     TIM7->SR &= ~TIM_SR_UIF;
-//     TIM7->SR;	// Read back in order to ensure the effective IF clearing
-// }
+    // Clear interrupt flag
+    TIM4->SR &= ~TIM_SR_UIF;
+    TIM4->SR;	// Read back in order to ensure the effective IF clearing
+}

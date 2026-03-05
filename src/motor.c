@@ -29,14 +29,14 @@
 *   Complete the right GPIO port and pin to be able to control the motors
 */
 #define MOTOR_RIGHT_A	GPIOE, 13
-#define MOTOR_RIGHT_B
-#define MOTOR_RIGHT_C
-#define MOTOR_RIGHT_D
+#define MOTOR_RIGHT_B   GPIOE, 12
+#define MOTOR_RIGHT_C   GPIOE, 14
+#define MOTOR_RIGHT_D   GPIOE, 15
 
-#define MOTOR_LEFT_A
-#define MOTOR_LEFT_B
-#define MOTOR_LEFT_C
-#define MOTOR_LEFT_D
+#define MOTOR_LEFT_A    GPIOE, 9
+#define MOTOR_LEFT_B    GPIOE, 8
+#define MOTOR_LEFT_C    GPIOE, 11
+#define MOTOR_LEFT_D    GPIOE, 10
 
 
 /*
@@ -45,12 +45,12 @@
 *   step_halt is an array contaning 4 elements describing the state when the motors are off.
 *   step_table is an array of 4 lines of 4 elements. Each line describes a step.
 */
-static const uint8_t step_halt[NB_OF_PHASES] = {, , , };
+static const uint8_t step_halt[NB_OF_PHASES] = {0, 0, 0, 0};
 static const uint8_t step_table[NSTEP_ONE_EL_TURN][NB_OF_PHASES] = {
-    {, , , },
-    {, , , },
-    {, , , },
-    {, , , },
+    {0, 1, 1, 0},
+    {0, 1, 0, 1},
+    {1, 0, 0, 1},
+    {1, 0, 1, 0},
 };
 
 /*
@@ -59,6 +59,10 @@ static const uint8_t step_table[NSTEP_ONE_EL_TURN][NB_OF_PHASES] = {
 *   You can declare here static variables which can be used to store the steps counter of the motors
 *   for example. They will be available only for the code of this file.
 */
+
+static unsigned int STEPS_COUNTER_MLEFT  = 0;
+static unsigned int STEPS_COUNTER_MRIGHT = 0;
+
 
 /*
 *
