@@ -425,13 +425,10 @@ See [code block 1](#code-block-1)
 >```
 
 # Task 6: Library: use only .o and .h
-- The idea is that the user will only use the **.h** file to look at the definitions and not at the implementation
-- He will also not have to compile this library every time
-- The disadvantage is that this new library cannot be upgraded easily, as the entire executable needs to be replaced from the source file
+- The idea is that the user will only use the **.h** file to look at the definitions and not at the implementation;
+- Users will not have to compile the library every time;
+- The disadvantage, however, is that this new library cannot be upgraded easily as the entire executable needs to be replaced from the source file.
 
 
 # Task 7: Library: -ar command
-- The command argument **-ar** regroup several **.o** files in one archive
-- We can use it to make any type of archive, but it is generally used to create static library
-- This static library can then be given to other people with the **.h** files
-- Like that they cannot kwow how is done the implementation of the functions but they can use them
+The command argument **-ar** regroups several **.o** files into one archive. We can use it to make any type of archive, but it is generally used to create static libraries. Such static libraries can then be used by anyone using the **.h** files, but without having access to the functions' implemetation.
