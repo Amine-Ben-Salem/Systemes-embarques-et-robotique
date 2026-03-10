@@ -25,7 +25,7 @@ void delay(unsigned int n)
 
 int main(void)
 {
-    SystemClock_Config();
+     SystemClock_Config();
 
     // Enable GPIOD and GPIOB peripheral clock for the LEDs
     RCC->AHB1ENR    |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIODEN;
@@ -61,6 +61,14 @@ int main(void)
         delay(SystemCoreClock/32);
         gpio_toggle(BODY_LED);
         timer4_set_duty_cycle(get_selector() / (float)MAX_VALUE_SELECTOR);
+
+        // AMINE: MOUVEMENT CARRE
+        //move 8cm forward at 5cm/s 
+        motor_set_position(8, 8, 5, 5);
+        while(motor_position_reached() != POSITION_REACHED);
+        //counterclockwise rotation of 90°
+        motor_set_position(PERIMETER_EPUCK/4, PERIMETER_EPUCK/4, 5, -5);
+        while(motor_position_reached() != POSITION_REACHED);
     }
 }
 
