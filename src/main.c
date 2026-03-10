@@ -30,6 +30,7 @@ int main(void)
     // Enable GPIOD and GPIOE peripheral clock
     RCC->AHB1ENR    |= RCC_AHB1ENR_GPIOBEN | RCC_AHB1ENR_GPIODEN;
 
+	gpio_config_output_af_pushpull(GPIOD,14,2);
 	timer4_PWM_start();
 	
     while (1) {

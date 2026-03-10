@@ -72,6 +72,24 @@ static unsigned int STEPS_COUNTER_MRIGHT = 0;
 */
 void motor_init(void)
 {
+    gpio_config_output_pushpull(MOTOR_RIGHT_A);
+    gpio_config_output_pushpull(MOTOR_RIGHT_B);
+    gpio_config_output_pushpull(MOTOR_RIGHT_C);
+    gpio_config_output_pushpull(MOTOR_RIGHT_D);
+
+    gpio_config_output_pushpull(MOTOR_LEFT_A);
+    gpio_config_output_pushpull(MOTOR_LEFT_B);
+    gpio_config_output_pushpull(MOTOR_LEFT_C);
+    gpio_config_output_pushpull(MOTOR_LEFT_D);
+
+
+    RCC->APB1ENR |= MOTOR_RIGHT_TIMER_EN;
+    RCC->APB1ENR |= MOTOR_LEFT_TIMER_EN;
+(
+    MOTOR_RIGHT_TIMER->PSC = (TIMER_CLOCK/TIMER_FREQ) - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
+    MOTOR_RIGHT_TIMER->ARR = COUNTER_MAX_TIM7 - 1;    // Note: timer reload takes 1 cycle, thus -1
+    MOTOR_RIGHT_TIMER->DIER |= TIM_DIER_UIE;          // Enable update interrupt
+    MOTOR_RIGHT_TIMER->CR1 |= TIM_CR1_CEN;            // Enable timer
 
 }
 
@@ -84,7 +102,10 @@ void motor_init(void)
 */
 static void right_motor_update(const uint8_t *out)
 {
-
+    out[3] ? gpio_set(MOTOR_RIGHT_D) : gpio_clear(MOTOR_RIGHT_D);
+    out[2] ? gpio_set(MOTOR_RIGHT_C) : gpio_clear(MOTOR_RIGHT_C);
+    out[1] ? gpio_set(MOTOR_RIGHT_B) : gpio_clear(MOTOR_RIGHT_B);
+    out[0] ? gpio_set(MOTOR_RIGHT_A) : gpio_clear(MOTOR_RIGHT_A);
 }
 
 /*
@@ -96,7 +117,10 @@ static void right_motor_update(const uint8_t *out)
 */
 static void left_motor_update(const uint8_t *out)
 {
-
+    out[3] ? gpio_set(MOTOR_LEFT_D) : gpio_clear(MOTOR_LEFT_D);
+    out[2] ? gpio_set(MOTOR_LEFT_C) : gpio_clear(MOTOR_LEFT_C);
+    out[1] ? gpio_set(MOTOR_LEFT_B) : gpio_clear(MOTOR_LEFT_B);
+    out[0] ? gpio_set(MOTOR_LEFT_A) : gpio_clear(MOTOR_LEFT_A);
 }
 
 /*
@@ -108,6 +132,9 @@ static void left_motor_update(const uint8_t *out)
 */
 void motor_stop(void)
 {
+    right_motor_update(step_halt);
+    right_motor_update(step_halt);
+
 
 }
 

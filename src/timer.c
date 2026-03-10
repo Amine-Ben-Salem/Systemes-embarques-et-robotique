@@ -21,10 +21,7 @@ void timer7_start(void)
     NVIC_EnableIRQ(TIM7_IRQn);
 
     // Configure TIM7
-    TIM7->PSC = PRESCALER_TIM7 - 1;      // Note: final timer clock  = timer clock / (prescaler + 1)
-    TIM7->ARR = COUNTER_MAX_TIM7 - 1;    // Note: timer reload takes 1 cycle, thus -1
-    TIM7->DIER |= TIM_DIER_UIE;          // Enable update interrupt
-    TIM7->CR1 |= TIM_CR1_CEN;            // Enable timer
+    
 }
 
 // Timer 6 START
