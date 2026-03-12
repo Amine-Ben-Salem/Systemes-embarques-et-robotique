@@ -89,7 +89,7 @@ static THD_FUNCTION(ThdBodyLed, arg) {
         *   2nd case :  make the thread work during the 500ms
         */
 
-        // //about 500ms at 168MHz
+        //about 500ms at 168MHz
         // for(uint32_t i = 0 ; i < 21000000 ; i++){
         //     __asm__ volatile ("nop");
         // }
@@ -152,8 +152,8 @@ int main(void)
     /*
     *   TASKS 3,4,5,6,7 : UNDERSTANDING THREADS ON CHIBIOS
     */
-    //chThdCreateStatic(waThdFrontLed, sizeof(waThdFrontLed), NORMALPRIO, ThdFrontLed, NULL);
-    //chThdCreateStatic(waThdBodyLed, sizeof(waThdBodyLed), NORMALPRIO, ThdBodyLed, NULL);
+    chThdCreateStatic(waThdFrontLed, sizeof(waThdFrontLed), NORMALPRIO +1, ThdFrontLed, NULL);
+    chThdCreateStatic(waThdBodyLed, sizeof(waThdBodyLed), NORMALPRIO, ThdBodyLed, NULL);
 
     //to change the priority of the thread invoking the function. The main function in this case
     //chThdSetPriority(NORMALPRIO+2);
@@ -189,6 +189,6 @@ int main(void)
                 imu_values.status);
        
         show_gravity(&imu_values);
-        chThdSleepMilliseconds(100);
+        chThdSleepMilliseconds(500);
     }
 }

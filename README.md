@@ -145,17 +145,19 @@ Read through the 2 following wiki pages:
 >- Use the oscilloscope on the two test points of the e-puck2 (located under the right side of the e-puck2) to visualise the signals sent to the leds;
 >- 💡 Only trust the writings under the PCB (B.L. and F.L for Bottom Led and Front Led respectively) and not BL and FL markings on the plastic lid of the e-puck2 to find the correspondence with bottom and front LEDs, as some of the engravings on the top-side are wrong;
 >- Use the screw on top of your e-puck2 to connect at least one ground of the two probes;
->- Is the frequency/period of the commutations correct?
+>- Is the frequency/period of the commutations correct?  -YES
 
 > `Task 4`
 >- Comment in the thread **ThdBodyLed** the first case (line 86) and uncomment the second case (lines 92-95)
->- What is the difference?
+>- What is the difference? 
 >- How does it impact the period of the other led? Why do you observe this?
+>- --> Blinking Period of the FrontLED doubled from 20ms to 40ms (cuw of the nop instructions)
 >- 💡 Hint : **chconf.h** can help you understand what is happening.
 
 > `Task 5`
 >- Increase the priority of **ThdFrontLed** by 1
 >- What has changed now? Why?
+>- --> Blinking Period of the FrontLED is back to 20ms (has more priority)
 
 ## Critical thread zones
 It is sometimes useful to prevent the system to switch to another thread when we are in a critical zone that should imperatively be executed in one run, e.g when you require very strict timings. For this purpose, ChibiOS lets us **lock** and **unlock** the system with **chSysLock()** and **chSysUnlock()**. These functions are simply toggling the possibility of interrupting a thread, meaning we should be **⚠ careful when using these functions because other threads or interrupts could be delayed if the system is locked during too much time**.

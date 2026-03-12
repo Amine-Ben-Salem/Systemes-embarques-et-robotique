@@ -4,8 +4,9 @@
 #include <messagebus.h>
 #include "imu.h"
 
+#define PI		3.14159265358979323846
 #define STANDARD_GRAVITY    9.80665f
-#define DEG2RAD(deg) (deg / 180 * M_PI)
+#define DEG2RAD(deg) (deg / 180 * PI)
 
 extern messagebus_t bus;
 
@@ -23,8 +24,14 @@ static bool imu_configured = false;
  */
 void imu_compute_units(void){
 	/*
-    *   TASK 10 : TO COMPLETE
-    */
+	*   TASK 10 : TO COMPLETE
+	*/
+	for (uint8_t i=0; i<NB_AXIS; i++) {
+
+		imu_values.acceleration[i] = (imu_values.acc_raw[i]-imu_values.acc_offset[i])*(2*STANDARD_GRAVITY)/32768.0f;
+		imu_values.gyro_rate[i] = (imu_values.gyro_raw[i]-imu_values.gyro_offset[i])*DEG2RAD(250/32767.0f);
+	}
+	
 }
 
  /**
@@ -96,10 +103,31 @@ void imu_stop(void) {
 }
 
 void imu_compute_offset(messagebus_topic_t * imu_topic, uint16_t nb_samples){
+	/*
+	*   TASK 9 : TO COMPLETE
+	*/
+	uint32_t temp_acc[NB_AXIS]  = {0,0,0};
+	uint32_t temp_gyro[NB_AXIS] = {0,0,0};
+	for (unsigned int i=0; i<nb_samples; i++) {
+		messagebus_topic_wait(imu_topic, &imu_values, sizeof(imu_values));
+		temp_acc[X_AXIS] += imu_values.acc_raw[X_AXIS];
+		temp_acc[Y_AXIS] += imu_values.acc_raw[Y_AXIS];
+		temp_acc[Z_AXIS] += imu_values.acc_raw[Z_AXIS];
+	
+		temp_gyro[X_AXIS] += imu_values.gyro_raw[X_AXIS];
+		temp_gyro[Y_AXIS] += imu_values.gyro_raw[Y_AXIS];
+		temp_gyro[Z_AXIS] += imu_values.gyro_raw[Z_AXIS];
+	}
 
-    /*
-    *   TASK 9 : TO COMPLETE
-    */
+	imu_values.acc_offset[X_AXIS] = temp_acc[X_AXIS]/nb_samples;
+	imu_values.acc_offset[Y_AXIS] = temp_acc[Y_AXIS]/nb_samples;
+	imu_values.acc_offset[Z_AXIS] = temp_acc[Z_AXIS]/nb_samples;
+
+	imu_values.gyro_offset[X_AXIS] = temp_gyro[X_AXIS]/nb_samples;
+	imu_values.gyro_offset[Y_AXIS] = temp_gyro[Y_AXIS]/nb_samples;
+	imu_values.gyro_offset[Z_AXIS] = temp_gyro[Z_AXIS]/nb_samples;
+
+	imu_values.acc_offset[Z_AXIS] += 16384;
 }
 
 int16_t get_acc(uint8_t axis) {
