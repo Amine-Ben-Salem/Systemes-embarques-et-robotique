@@ -7,6 +7,7 @@
 #include "imu.h"
 
 #define NB_SAMPLES_OFFSET     200
+#define PI		3.14159265358979323846
 
 messagebus_t bus;
 static MUTEX_DECL(bus_lock);
@@ -151,21 +152,21 @@ void show_gravity(imu_msg_t *imu_values){
         chSysUnlock();
 
         //rotates the angle by 45 degrees (simpler to compare with PI and PI/2 than with 5*PI/4)
-        angle += M_PI/4;
+        angle += PI/4;
 
         //if the angle is greater than PI, then it has shifted on the -PI side of the quadrant
         //so we correct it
-        if(angle > M_PI){
-            angle = -2 * M_PI + angle; 
+        if(angle > PI){
+            angle = -2 * PI + angle; 
         }
 
-        if(angle >= 0 && angle < M_PI/2){
+        if(angle >= 0 && angle < PI/2){
             led5 = 1;
-        }else if(angle >= M_PI/2 && angle < M_PI){
+        }else if(angle >= PI/2 && angle < PI){
             led7 = 1;
-        }else if(angle >= -M_PI && angle < -M_PI/2){
+        }else if(angle >= -PI && angle < -PI/2){
             led1 = 1;
-        }else if(angle >= -M_PI/2 && angle < 0){
+        }else if(angle >= -PI/2 && angle < 0){
             led3 = 1;
         }
     }
