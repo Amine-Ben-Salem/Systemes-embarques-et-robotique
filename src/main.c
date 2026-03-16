@@ -143,80 +143,80 @@ void show_gravity(imu_msg_t *imu_values){
     *       FRONT
     */
 
-    if(fabs(accel[X_AXIS]) > threshold || fabs(accel[Y_AXIS]) > threshold){
+    // if(fabs(accel[X_AXIS]) > threshold || fabs(accel[Y_AXIS]) > threshold){
 
-        chSysLock();
-        //reset the timer counter
-        GPTD11.tim->CNT = 0;
-        //clock wise angle in rad with 0 being the back of the e-puck2 (Y axis of the IMU)
-        float angle = atan2(accel[X_AXIS], accel[Y_AXIS]);
-        //by reading time with the debugger, we can know the computational time of atan2 function
-        time = GPTD11.tim->CNT;
-        chSysUnlock();
+    //     chSysLock();
+    //     //reset the timer counter
+    //     GPTD11.tim->CNT = 0;
+    //     //clock wise angle in rad with 0 being the back of the e-puck2 (Y axis of the IMU)
+    //     float angle = atan2(accel[X_AXIS], accel[Y_AXIS]);
+    //     //by reading time with the debugger, we can know the computational time of atan2 function
+    //     time = GPTD11.tim->CNT;
+    //     chSysUnlock();
 
-        //rotates the angle by 45 degrees (simpler to compare with PI and PI/2 than with 5*PI/4)
-        angle += PI/4;
+    //     //rotates the angle by 45 degrees (simpler to compare with PI and PI/2 than with 5*PI/4)
+    //     angle += PI/4;
 
-        //if the angle is greater than PI, then it has shifted on the -PI side of the quadrant
-        //so we correct it
-        if(angle > PI){
-            angle = -2 * PI + angle; 
-        }
+    //     //if the angle is greater than PI, then it has shifted on the -PI side of the quadrant
+    //     //so we correct it
+    //     if(angle > PI){
+    //         angle = -2 * PI + angle; 
+    //     }
 
-        if(angle >= 0 && angle < PI/2){
-            led5 = 1;
-        }else if(angle >= PI/2 && angle < PI){
-            led7 = 1;
-        }else if(angle >= -PI && angle < -PI/2){
-            led1 = 1;
-        }else if(angle >= -PI/2 && angle < 0){
-            led3 = 1;
-        }
-    }
+    //     if(angle >= 0 && angle < PI/2){
+    //         led5 = 1;
+    //     }else if(angle >= PI/2 && angle < PI){
+    //         led7 = 1;
+    //     }else if(angle >= -PI && angle < -PI/2){
+    //         led1 = 1;
+    //     }else if(angle >= -PI/2 && angle < 0){
+    //         led3 = 1;
+    //     }
+    // }
 
     /*
      *   example 2 with only conditions
      */
 
-    // chSysLock();
-    // GPTD11.tim->CNT = 0;
+    chSysLock();
+    GPTD11.tim->CNT = 0;
 
-    // //we find which led of each axis should be turned on
-    // if(accel[X_AXIS] > threshold)
-    //     led7 = 1;
-    // else if(accel[X_AXIS] < -threshold)
-    //     led3 = 1;
+    //we find which led of each axis should be turned on
+    if(accel[X_AXIS] > threshold)
+        led7 = 1;
+    else if(accel[X_AXIS] < -threshold)
+        led3 = 1;
 
-    // if(accel[Y_AXIS] > threshold)
-    //     led5 = 1;
-    // else if(accel[Y_AXIS] < -threshold)
-    //     led1 = 1;
+    if(accel[Y_AXIS] > threshold)
+        led5 = 1;
+    else if(accel[Y_AXIS] < -threshold)
+        led1 = 1;
 
-    // //if two leds are turned on, turn off the one with the smaller
-    // //accelerometer value
-    // if(led1 && led3){
-    //     if(accel[Y_AXIS] < accel[X_AXIS])
-    //         led3 = 0;
-    //     else
-    //         led1 = 0;
-    // }else if(led3 && led5){
-    //     if(accel[X_AXIS] < -accel[Y_AXIS])
-    //         led5 = 0;
-    //     else
-    //         led3 = 0;
-    // }else if(led5 && led7){
-    //     if(accel[Y_AXIS] > accel[X_AXIS])
-    //         led7 = 0;
-    //     else
-    //         led5 = 0;
-    // }else if(led7 && led1){
-    //     if(accel[X_AXIS] > -accel[Y_AXIS])
-    //         led1 = 0;
-    //     else
-    //         led7 = 0;
-    // }
-    // time = GPTD11.tim->CNT;
-    // chSysUnlock();
+    //if two leds are turned on, turn off the one with the smaller
+    //accelerometer value
+    if(led1 && led3){
+        if(accel[Y_AXIS] < accel[X_AXIS])
+            led3 = 0;
+        else
+            led1 = 0;
+    }else if(led3 && led5){
+        if(accel[X_AXIS] < -accel[Y_AXIS])
+            led5 = 0;
+        else
+            led3 = 0;
+    }else if(led5 && led7){
+        if(accel[Y_AXIS] > accel[X_AXIS])
+            led7 = 0;
+        else
+            led5 = 0;
+    }else if(led7 && led1){
+        if(accel[X_AXIS] > -accel[Y_AXIS])
+            led1 = 0;
+        else
+            led7 = 0;
+    }
+    time = GPTD11.tim->CNT;
+    chSysUnlock();
 
     //to see the duration on the console
     chprintf((BaseSequentialStream *)&SD3, "time = %dus\n",time);
