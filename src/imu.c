@@ -5,7 +5,13 @@
 #include "imu.h"
 
 #define STANDARD_GRAVITY    9.80665f
-#define DEG2RAD(deg) (deg / 180 * M_PI)
+
+#ifndef PI
+#define PI		3.14159265358979323846
+#endif
+
+
+#define DEG2RAD(deg) (deg / 180 * PI)
 
 #define RES_2G		2.0f
 #define RES_250DPS	250.0f

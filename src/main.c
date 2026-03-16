@@ -7,7 +7,10 @@
 #include "imu.h"
 
 #define NB_SAMPLES_OFFSET     200
+
+#ifndef PI
 #define PI		3.14159265358979323846
+#endif
 
 messagebus_t bus;
 static MUTEX_DECL(bus_lock);
