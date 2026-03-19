@@ -21,14 +21,17 @@ static THD_FUNCTION(CaptureImage, arg) {
 
 	//Takes pixels 0 to IMAGE_BUFFER_SIZE of the lines USED_LINE and USED_LINE + 1 (minimum 2 lines because reasons)
 	po8030_advanced_config(FORMAT_RGB565, 0, USED_LINE, IMAGE_BUFFER_SIZE, 2, SUBSAMPLING_X1, SUBSAMPLING_X1);
-	dcmi_enable_double_buffering();
+	dcmi_enable_double_buffering();  // configures the drivers
 	dcmi_set_capture_mode(CAPTURE_ONE_SHOT);
 	dcmi_prepare();
+
+	systime_t time; // ADDED THIS
 
     while(1){
         //starts a capture
 		dcmi_capture_start();
 		//waits for the capture to be done
+		time = chVTGetSystemTime();
 		wait_image_ready();
 		//signals an image has been captured
 		chBSemSignal(&image_ready_sem);
@@ -50,10 +53,15 @@ static THD_FUNCTION(ProcessImage, arg) {
         chBSemWait(&image_ready_sem);
 		//gets the pointer to the array filled with the last image in RGB565    
 		img_buff_ptr = dcmi_get_last_image_ptr();
-
 		/*
 		*	To complete
 		*/
+		for (uint16_t i=0; i<IMAGE_BUFFER_SIZE; i+=2) {
+			image[i] = (img_buff_ptr[i] & (31<<3));
+			// image[i+1] = 0;
+		}
+		//sends the data buffer of the given size to the computer
+		SendUint8ToComputer(image, IMAGE_BUFFER_SIZE);
     }
 }
 
