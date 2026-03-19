@@ -9,10 +9,10 @@ Welcome to lab 4 of MICRO-315!
 
 # Methodology
 To achieve the main goal, you will go through the following steps:
-- Understanding how to communicate with the e-puck2 throught USB or Bluetooth;
+- Understanding how to communicate with the e-puck2 through USB or Bluetooth;
 - Understanding how the camera works, what are the values returned and what the operating conditions are;
 - Implementing and verifying an algorithm to find the line and compute the distance;
-- Using the distance measurement to write a PI regulator used to keep the robot at a certain distance;
+- Using the distance measured to control a PI regulator used to keep the robot at a specific distance;
 - Verifying the characteristics of the regulator and correcting some implementation issues with the ARW (Anti-Reset Windup) and/or other mechanisms.
 
 ## ⚠ ToDo before changing branch
@@ -47,8 +47,7 @@ For TP3 you have used `e-puck2_main-processor` as library but everything about I
 
 >[!IMPORTANT]
 > From TP4 onwards, and including your mini-projects, you will use `ONLY` **e-puck2_main-processor** library. It contains nearly all the drivers needed to use the functionalities of the robot and it uses ChibiOS to run.
-- For example, the files to use the IMU and the I2C bus in TP3 were taken from this library: e-puck2_main-processor/src/sensors/imu.* and e-puck2_main-processor/src/i2c_bus.* respectively. Feel free to browse through those to see how things are done if you want, or simply to see what is possible to do with it;
-- All the functionalities you will use in this lab come from e-puck2_main-processor;
+- For example, the files to use the IMU and the I2C bus in TP3 were taken from this library: e-puck2_main-processor/src/sensors/imu.* and e-puck2_main-processor/src/i2c_bus.* respectively. Feel free to browse through those to see how things are done or simply to see how you might want to use the library. Indeed, all the functionalities you will use in this lab come from the e-puck2_main-processor library;
 - The project you have for this practical session uses a simple makefile which sets some parameters, and then calls the bigger makefile of the e-puck2_main-processor library.
 
 >[!NOTE]
@@ -56,8 +55,8 @@ For TP3 you have used `e-puck2_main-processor` as library but everything about I
 
 # Using the Bluetooth of the EPuck2
 
-1) Read through [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2)
-2) Read through [EPuck2 - Bluetooth](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Bluetooth)
+1) Browse through [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2) to refresh some concepts about communication ports;
+2) Read through [EPuck2 - Bluetooth](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Bluetooth).
 
 ### Functions to communicate with ChibiOS
 - ChibiOS offers several functions to send or receive data;
@@ -89,8 +88,8 @@ Below are some examples of communication functions :
 # Threads in the code
 The initial code uses 3 threads:
 - `PiRegulator`: Thread handling the PI regulator;
-    - It runs at a given frequency, no matter if a new image has been processed or not (it does not wait for new distance measurements from the thread `ProcessImage`);
-    - This is done because a PI regulator gives better results when it runs fast, even if the information it uses is refreshed a bit slower (to some extent: it does not make sense to have it run 10 x faster than the data acquisition!). But the PI frequency must be stable;
+    - It runs at a fixed frequency, no matter if a new image has been processed or not (it does not wait for new distance measurements from the thread `ProcessImage`);
+    - This is done because a PI regulator gives better results when it runs fast and at a stable frequency, even if the information it uses is refreshed a bit slower (to some extent: it does not make sense to have it run 10 x faster than the data acquisition!). But the PI frequency must be stable;
 - `CaptureImage`: Thread capturing the images with the camera;
     - It simply launches a new capture, then waits for the capture to be finished. When it is finished, it releases a semaphore to inform the other threads that a new image is ready and begins a new image capture.
 - `ProcessImage`: Thread processing the images captured by CaptureImage.
