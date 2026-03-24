@@ -9,10 +9,10 @@ Welcome to lab 4 of MICRO-315!
 
 # Methodology
 To achieve the main goal, you will go through the following steps:
-- Understanding how to communicate with the e-puck2 throught USB or Bluetooth;
+- Understanding how to communicate with the e-puck2 through USB or Bluetooth;
 - Understanding how the camera works, what are the values returned and what the operating conditions are;
 - Implementing and verifying an algorithm to find the line and compute the distance;
-- Using the distance measurement to write a PI regulator used to keep the robot at a certain distance;
+- Using the distance measured to control a PI regulator used to keep the robot at a specific distance;
 - Verifying the characteristics of the regulator and correcting some implementation issues with the ARW (Anti-Reset Windup) and/or other mechanisms.
 
 ## ⚠ ToDo before changing branch
@@ -47,8 +47,7 @@ For TP3 you have used `e-puck2_main-processor` as library but everything about I
 
 >[!IMPORTANT]
 > From TP4 onwards, and including your mini-projects, you will use `ONLY` **e-puck2_main-processor** library. It contains nearly all the drivers needed to use the functionalities of the robot and it uses ChibiOS to run.
-- For example, the files to use the IMU and the I2C bus in TP3 were taken from this library: e-puck2_main-processor/src/sensors/imu.* and e-puck2_main-processor/src/i2c_bus.* respectively. Feel free to browse through those to see how things are done if you want, or simply to see what is possible to do with it;
-- All the functionalities you will use in this lab come from e-puck2_main-processor;
+- For example, the files to use the IMU and the I2C bus in TP3 were taken from this library: e-puck2_main-processor/src/sensors/imu.* and e-puck2_main-processor/src/i2c_bus.* respectively. Feel free to browse through those to see how things are done or simply to see how you might want to use the library. Indeed, all the functionalities you will use in this lab come from the e-puck2_main-processor library;
 - The project you have for this practical session uses a simple makefile which sets some parameters, and then calls the bigger makefile of the e-puck2_main-processor library.
 
 >[!NOTE]
@@ -56,8 +55,8 @@ For TP3 you have used `e-puck2_main-processor` as library but everything about I
 
 # Using the Bluetooth of the EPuck2
 
-1) Read through [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2)
-2) Read through [EPuck2 - Bluetooth](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Bluetooth)
+1) Browse through [Presenting the EPuck2](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Presenting-the-EPuck2) to refresh some concepts about communication ports;
+2) Read through [EPuck2 - Bluetooth](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Bluetooth).
 
 ### Functions to communicate with ChibiOS
 - ChibiOS offers several functions to send or receive data;
@@ -89,10 +88,10 @@ Below are some examples of communication functions :
 # Threads in the code
 The initial code uses 3 threads:
 - `PiRegulator`: Thread handling the PI regulator;
-    - It runs at a given frequency, no matter if a new image has been processed or not (it does not wait for new distance measurements from the thread `ProcessImage`);
-    - This is done because a PI regulator gives better results when it runs fast, even if the information it uses is refreshed a bit slower (to some extent: it does not make sense to have it run 10 x faster than the data acquisition!). But the PI frequency must be stable;
+    - It runs at a fixed frequency, no matter if a new image has been processed or not (it does not wait for new distance measurements from the thread `ProcessImage`);
+    - This is done because a PI regulator gives better results when it runs fast and at a stable frequency, even if the information it uses is refreshed a bit slower (to some extent: it does not make sense to have it run 10 x faster than the data acquisition!). But the PI frequency must be stable;
 - `CaptureImage`: Thread capturing the images with the camera;
-    - It simply launches a new capture, then waits for the capture to be finished. When it is finished, it releases a semaphore to inform the other threads that a new image is ready and begins a new image capture.
+    - It simply launches a new capture, then waits for the capture to be finished. When it is finished, it releases a semaphore to inform the other threads that a new image is ready and starts a new image capture.
 - `ProcessImage`: Thread processing the images captured by CaptureImage.
     - It is used to process the image, so it needs to know when a new image is ready. This is done by waiting on the semaphore released by the `CaptureImage` thread.
 
@@ -101,20 +100,19 @@ The synchronisation between `CaptureImage` and `ProcessImage` works as follows:
 1) `CaptureImage` is a producer and releases the semaphore when a new image is ready;
 2) `ProcessImage` is a consumer and waits until the semaphore is released. When it is the case, it takes the semaphore. To be able to take the semaphore on the next iteration, it will again need to wait until the semaphore is released again.
 - 💡 Releasing the semaphore with only the producer thread and taking it with only the consumer thread ensures a correct synchronisation between the two threads;
-- 💡 Note: All the wait functions provided by ChibiOS put the concerned thread into sleep to wait. In fact, every functions that wait on something have this behaviour;
-- 💡 Further reading about semaphores at [https://www.chibios.org/dokuwiki/doku.php?id=chibios:documentation:books:rt:kernel_counter_semaphores](https://www.chibios.org/dokuwiki/doku.php?id=chibios:documentation:books:rt:kernel_counter_semaphores).
+- 💡 Note: All the wait functions provided by ChibiOS put the concerned thread into sleep to wait. In fact, all the functions that wait on something follow this behaviour;
+- 💡 You can find further reading about semaphores at [https://www.chibios.org/dokuwiki/doku.php?id=chibios:documentation:books:rt:kernel_counter_semaphores](https://www.chibios.org/dokuwiki/doku.php?id=chibios:documentation:books:rt:kernel_counter_semaphores).
 
 # Camera
 - 👉 Read through [EPuck2 - Camera](https://github.com/EPFL-MICRO-315/TPs-Wiki/wiki/EPuck2-Camera);
 - For the lab, you will need to extract the colour of your choice to only use one colour information for the line detection;
 - As the line is black and the sheet is white, the choice of colour should not change the result too much;
 - However, you will have more information when using green as it is coded with 6 bits instead of 5 for the other colours;
-- ⚠ Careful, **img_buff_ptr** is an **uint8_t** buffer: this means you will read your 16 bits pixel through two **uint8_t** values in **big-endian** format (consult https://en.wikipedia.org/wiki/Endianness);
+- ⚠ Careful, **img_buff_ptr** is an **uint8_t** buffer: this means you will read your 16 bits pixel through two **uint8_t** values in **big-endian** format (https://en.wikipedia.org/wiki/Endianness);
 - In the loop, you will write code to extract one colour information, **img_buff_ptr** will have a size two times bigger than the size of the buffer you will use to store one colour value!
 
 # Sending the data to the computer
-- In this Lab, you will use a Python script to plot the lines of pixels taken with the e-puck2;
-- You can use the following function on the e-puck2 side to send the one-line "images" to the computer:
+- In this Lab, you will use a Python script to plot the lines of pixels taken with the e-puck2. To send "images" to the computer, you can use the following function on the e-puck2 side:
 
     >```c
     >//sends the data buffer of the given size to the computer
@@ -160,8 +158,8 @@ The synchronisation between `CaptureImage` and `ProcessImage` works as follows:
 > `Task 1`
 >- In the thread `ProcessImage`, use the code provided to read images from the camera and write a simple loop to extract one color of your choice from the images by doing bits manipulations;
 >- Then, send them to the computer to visualise them. You need to send them relatively slowly if you don't want to lose bytes.
->   - 💡 For example, you could only send one every other image
->- Place the robot in front of the sheet as show on [Picture 1](#picture-1). You can receive this page, already printed and cut, at the beginning of the TP, but you can also find it in the pictures subdirectory if you wish to print it yourself.
+>   - 💡 For example, you could send only every other image
+>- Place the robot in front of the sheet as show on [Picture 1](#picture-1). You can receive this page already printed and cut at the entry of the lab rooms, but you can also find it in the pictures subdirectory if you wish to print it yourself.
 >
 >- How does the black line on the lower part of the image appear on the plot? Is it normal or not?
 >### Picture 1
