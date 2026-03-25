@@ -61,17 +61,18 @@ static THD_FUNCTION(ProcessImage, arg) {
 		*/
 		// RED
 		// for (uint16_t i=0; i<IMAGE_BUFFER_SIZE; i+=2) {
-		// 	image[i] = (img_buff_ptr[i] & 0xF8);
+		// 	image[i] = ((uint8_t)img_buff_ptr[i] & 0xF8);
 		// }
 
 		// BLUE
 		// for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
-		// 	image[i] = ((img_buff_ptr[i+1] & 0x1F) << 3);
+		// 	image[i] = (((uint8_t)img_buff_ptr[i+1] & 0x1F) << 3);
 		// }
 
 		// GREEN
 		for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
-			image[i] = ( ((img_buff_ptr[i] & (0x07)) << 5) + ((img_buff_ptr[i+1] & (0xE0) << 2)) );
+			image[i] = ( (((uint8_t)img_buff_ptr[i] & (0x07)) << 5) 
+			           + (((uint8_t)img_buff_ptr[i+1] & (0xE0) >> 3)) );
 		}
 
 		//sends the data buffer of the given size to the computer
