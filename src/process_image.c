@@ -26,7 +26,7 @@ static THD_FUNCTION(CaptureImage, arg) {
 	dcmi_prepare();
 	systime_t time;
     while(1){
-		time = chVTGetSystemTime();
+		//time = chVTGetSystemTime();
 
         //starts a capture
 		dcmi_capture_start();
@@ -36,7 +36,7 @@ static THD_FUNCTION(CaptureImage, arg) {
 		chBSemSignal(&image_ready_sem);
 
 		//formatted print of the variable "time" to SDU1 (USB)
-		chprintf((BaseSequentialStream *)&SD3, "\ncapture time = %d \n",chVTGetSystemTime() - time);
+		//chprintf((BaseSequentialStream *)&SD3, "\ncapture time = %d \n",chVTGetSystemTime() - time);
 		// chThdSleepUntilWindowed(12);
     }
 }
@@ -60,14 +60,18 @@ static THD_FUNCTION(ProcessImage, arg) {
 		*	To complete
 		*/
 		// RED
+		// for (uint16_t i=0; i<IMAGE_BUFFER_SIZE; i+=2) {
+		// 	image[i] = (img_buff_ptr[i] & 0xF8);
+		// }
+
+		// BLUE
 		// for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
-		// 	image[i] = (img_buff_ptr[i] & (31<<3));
+		// 	image[i] = ((img_buff_ptr[i+1] & 0x1F) << 3);
 		// }
 
 		// GREEN
-		for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i++) {
-			image[i] = (img_buff_ptr[i+1] & (3));
-			image[i+1] = (img_buff_ptr[i] & (3<<5));
+		for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
+			image[i] = ( ((img_buff_ptr[i] & (0x03)) << 5) + ((img_buff_ptr[i+1] & (0xE0) << 2)) );
 		}
 
 		//sends the data buffer of the given size to the computer
