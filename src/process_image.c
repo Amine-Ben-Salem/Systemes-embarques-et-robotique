@@ -70,9 +70,17 @@ static THD_FUNCTION(ProcessImage, arg) {
 		// }
 
 		// GREEN
-		for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
-			image[i] = ( (((uint8_t)img_buff_ptr[i] & (0x07)) << 5) 
-			           + (((uint8_t)img_buff_ptr[i+1] & (0xE0) >> 3)) );
+		// for (uint16_t i=0; i<IMAGE_BUFFER_SIZE-1; i+=2) {
+		// 	image[i] = ( (((uint8_t)img_buff_ptr[i] & (0x07)) << 5) 
+		// 	           + (((uint8_t)img_buff_ptr[i+1] & (0xE0) >> 3)) );
+		// }
+
+		// CORRIGE
+		//Extracts only the red pixels
+		for(uint16_t i = 0 ; i < (2 * IMAGE_BUFFER_SIZE) ; i+=2){
+			//extracts 5 MSbits of the MSbyte (First byte in big-endian format)
+			//takes nothing from the second byte
+			image[i/2] = (uint8_t)img_buff_ptr[i] & 0xF8;
 		}
 
 		//sends the data buffer of the given size to the computer
