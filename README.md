@@ -5,17 +5,26 @@ This code shows how to play sounds stored in an SD card. The driver is able to p
 - 16 bits
 - sampled at 41kHz
 
-Other format will be either distorted or noisy. 
+Other format will be either distorted or noisy.
+SD cards of a capacity up to 16Gb have been tested and worked out fine. The advantage of encoding sounds into an SD card is that they do not occupy the flash memory and therefore no longer impact the space used for code and variables initialisation.
 
 IMPORTANT:
 - The library cuts the sound if its amplitude is below a certain level and that produces unpleasant audible cut effects.
 - The library is more adapted to reproduce sounds with an amplitude always higher than this level.
 - Then it should be nice to understand why it was done like that and redesign its implementation.
 
-You can select and configure sounds to play from SD card from SerialMonitor interface
+To use both pre-programmed sounds and play sounds from the SD care, care has to be taken: one needs to do the following initialisations, else the playMelody() and playSoundFile() functions will block their execution.
+```c
+playMelodyStart()
+playSoundFileStart()
+```
+
+In addition, there must be a delay after these two functions so that the threads set up by these functions can begin their execution, which is necessary for the waitMelodyHasFinished() and waitSoundFileHasFinished() functions to work correctly.
+
+With this code, you can select and configure sounds to play from SD card from SerialMonitor interface
 
 1. Copy all files located in TestSoundsForSDCard folder in the root of SD card, formated in FAT32
-2. Compile, program and run this code 
+2. Compile, program and run this code
 3. Connect a serial terminal on SerialMonitor port and type one of these commands:
 
     - H or h  -> Display these informations
