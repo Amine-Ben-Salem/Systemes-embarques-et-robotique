@@ -16,7 +16,7 @@
 #include "communications.h"
 
 //uncomment to send the FFTs results from the real microphones
-//#define SEND_FROM_MIC
+#define SEND_FROM_MIC
 
 //uncomment to use double buffering to send the FFT to the computer
 #define DOUBLE_BUFFERING
@@ -89,10 +89,35 @@ int main(void){
         float* bufferCmplxInput = get_audio_buffer_ptr(LEFT_CMPLX_INPUT);
         float* bufferOutput = get_audio_buffer_ptr(LEFT_OUTPUT);
 
+		// MODIFICATIONS
+		static complex_float temp_tab[FFT_SIZE];
+
         uint16_t size = ReceiveInt16FromComputer((BaseSequentialStream *) &SD3, bufferCmplxInput, FFT_SIZE);
 
         if(size == FFT_SIZE){
-            doFFT_optimized(FFT_SIZE, bufferCmplxInput);
+
+			// MODIFICATIONS
+			volatile uint16_t time = 0;
+
+			chSysLock();
+			//reset the timer counter
+			GPTD12.tim->CNT = 0;
+
+			//-> Functions to measure <-//
+
+			doFFT_optimized(FFT_SIZE, bufferCmplxInput);
+			// convert_buffer(FFT_SIZE, bufferCmplxInput, temp_tab);
+			// doFFT_c(FFT_SIZE,temp_tab);
+			// reconvert_buffer(FFT_SIZE, bufferCmplxInput, temp_tab);
+
+			//---------------------------------
+
+			time = GPTD12.tim->CNT;
+			chSysUnlock();
+
+			chprintf((BaseSequentialStream *)&SDU1, "time=%dus\n", time);
+
+			//=========================================
 
             arm_cmplx_mag_f32(bufferCmplxInput, bufferOutput, FFT_SIZE);
 

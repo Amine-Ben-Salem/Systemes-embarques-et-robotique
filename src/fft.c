@@ -93,3 +93,17 @@ void doFFT_optimized(uint16_t size, float* complex_buffer){
 void doFFT_c(uint16_t size, complex_float* complex_buffer){
 	fft_c(size, complex_buffer, +1.);
 }
+
+void convert_buffer(uint16_t size, float* input, complex_float* output) {
+    for (uint16_t i = 0; i < 2*size; i+=2) {
+        output[i/2].real = input[i];
+        output[i/2].imag = input[i+1];
+    }
+}
+
+void reconvert_buffer(uint16_t size, float* input, complex_float* output) {
+    for (uint16_t i = 0; i < 2*size; i+=2) {
+        input[i]   = output[i/2].real;
+        input[i+1] = output[i/2].imag;
+    }
+}

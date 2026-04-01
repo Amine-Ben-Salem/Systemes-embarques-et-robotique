@@ -43,7 +43,20 @@ void processAudioData(int16_t *data, uint16_t num_samples){
 	*	1024 samples, then we compute the FFTs.
 	*
 	*/
+	static uint16_t i = 0;
+	while (i < num_samples) {
+		micRight_cmplx_input[i] = (float)data[i];
+		micRight_cmplx_input[i+1] = 0.0f;
 
+		micLeft_cmplx_input[i] = (float)data[i+1];
+	    micLeft_cmplx_input[i+1] = 0.0f;
+
+		micBack_cmplx_input[i] = (float)data[i+2];
+		micBack_cmplx_input[i+1] = 0.0f;
+
+		micFront_cmplx_input[i] = (float)data[i+3];
+		micFront_cmplx_input[i+1] = 0.0f;
+	}
 }
 
 void wait_send_to_computer(void){
