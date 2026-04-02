@@ -2,13 +2,11 @@
     "configurations": [
         {
             "name": "EPUCK2 ARM C",
-            "forcedInclude": ["${config:workplace}//EPuck2_Workplace//Lib//e-puck2_main-processor//ChibiOS//os//ext//CMSIS//ST//stm32f407xx.h"],
+            "forcedInclude": [
+                "${config:workplace}//EPuck2_Workplace//Lib//e-puck2_main-processor//ChibiOS//os//ext//CMSIS//ST//stm32f407xx.h"
+            ],
             "includePath": [
                 "${config:gcc_arm_path}//lib//gcc//arm-none-eabi//7.2.1//include//",
-                // ToDo : Check but for me the src project folder must not be added. Must be test - Dany
-                // I guess it is safer to have the src included just in case - Antoine
-                // It is really not necessary - Dany
-                // "${workspaceFolder}//src//",
                 "${config:workplace}//EPuck2_Workplace//Lib//e-puck2_main-processor//src//",
                 "${config:workplace}//EPuck2_Workplace//Lib//e-puck2_main-processor//src//msgbus//",
                 "${config:workplace}//EPuck2_Workplace//Lib//e-puck2_main-processor//ChibiOS//os//common//ports//ARMCMx//devices//STM32F4xx//",
@@ -47,11 +45,30 @@
                 "-mthumb",
                 "-mfloat-abi=hard"
             ],
-            "compileCommands": "${default}",
+            "compileCommands": [
+                "${default}"
+            ],
             "cStandard": "c99",
             "cppStandard": "c++17",
             "intelliSenseMode": "gcc-arm",
             "configurationProvider": "ms-vscode.makefile-tools"
+        },
+        {
+            "name": "EPUCK config added",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${vcpkgRoot}/x64-windows/include"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNICODE",
+                "_UNICODE"
+            ],
+            "windowsSdkVersion": "10.0.26100.0",
+            "compilerPath": "cl.exe",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-msvc-x64"
         }
     ],
     "version": 4

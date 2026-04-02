@@ -16,7 +16,7 @@
 #include "communications.h"
 
 //uncomment to send the FFTs results from the real microphones
-//#define SEND_FROM_MIC
+#define SEND_FROM_MIC
 
 //uncomment to use double buffering to send the FFT to the computer
 #define DOUBLE_BUFFERING
@@ -103,14 +103,14 @@ int main(void){
             *   Optimized FFT
             */
             
-            chSysLock();
-            //reset the timer counter
-            GPTD12.tim->CNT = 0;
+            // chSysLock();
+            // //reset the timer counter
+            // GPTD12.tim->CNT = 0;
 
-            doFFT_optimized(FFT_SIZE, bufferCmplxInput);
+            // doFFT_optimized(FFT_SIZE, bufferCmplxInput);
 
-            time_fft = GPTD12.tim->CNT;
-            chSysUnlock();
+            // time_fft = GPTD12.tim->CNT;
+            // chSysUnlock();
 
             /*
             *   End of optimized FFT
@@ -120,33 +120,33 @@ int main(void){
             *   Non optimized FFT
             */
 
-            // //need to convert the float buffer into complex_float struct array
-            // for(uint16_t i = 0 ; i < (2*FFT_SIZE) ; i+=2){
-            //     temp_tab[i/2].real = bufferCmplxInput[i];
-            //     temp_tab[i/2].imag = bufferCmplxInput[i+1];
-            // }
+            //need to convert the float buffer into complex_float struct array
+            for(uint16_t i = 0 ; i < (2*FFT_SIZE) ; i+=2){
+                temp_tab[i/2].real = bufferCmplxInput[i];
+                temp_tab[i/2].imag = bufferCmplxInput[i+1];
+            }
 
-            // chSysLock();
-            // //reset the timer counter
-            // GPTD12.tim->CNT = 0;
+            chSysLock();
+            //reset the timer counter
+            GPTD12.tim->CNT = 0;
 
-            // //do a non optimized FFT
-            // doFFT_c(FFT_SIZE, temp_tab);
+            //do a non optimized FFT
+            doFFT_c(FFT_SIZE, temp_tab);
 
-            // time_fft = GPTD12.tim->CNT;
-            // chSysUnlock();
+            time_fft = GPTD12.tim->CNT;
+            chSysUnlock();
             
-            // //reconverts the result into a float buffer
-            // for(uint16_t i = 0 ; i < (2*FFT_SIZE) ; i+=2){
-            //     bufferCmplxInput[i] = temp_tab[i/2].real;
-            //     bufferCmplxInput[i+1] = temp_tab[i/2].imag;
-            // }
+            //reconverts the result into a float buffer
+            for(uint16_t i = 0 ; i < (2*FFT_SIZE) ; i+=2){
+                bufferCmplxInput[i] = temp_tab[i/2].real;
+                bufferCmplxInput[i+1] = temp_tab[i/2].imag;
+            }
 
             /*
             *   End of non optimized FFT
             */
 
-            chSysLock();
+            chSysLock(); 
             //reset the timer counter
             GPTD12.tim->CNT = 0;
 
@@ -156,7 +156,7 @@ int main(void){
             chSysUnlock();
 
             SendFloatToComputer((BaseSequentialStream *) &SD3, bufferOutput, FFT_SIZE);
-            //chprintf((BaseSequentialStream *) &SDU1, "time fft = %d us, time magnitude = %d us\n",time_fft, time_mag);
+            chprintf((BaseSequentialStream *) &SD3, "\ntime fft = %d us, time magnitude = %d us\n",time_fft, time_mag);
         }
 #endif  /* SEND_FROM_MIC */
     }
