@@ -39,7 +39,7 @@ static void serial_start(void)
 
 int main(void)
 {
-    halInit();
+    halInit(); //
     chSysInit();
     mpu_init();
 
