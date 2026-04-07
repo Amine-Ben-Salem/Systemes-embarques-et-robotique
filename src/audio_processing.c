@@ -49,7 +49,7 @@ static float micBack_output[FFT_SIZE];
 */
 void sound_remote(float* data){
 	float max_norm = MIN_VALUE_THRESHOLD;
-	int16_t max_norm_index = -1; 
+	int16_t max_norm_index = -1; // END OF THE TABLE if we don't find any value higher than the threshold
 
 	//search for the highest peak
 	for(uint16_t i = MIN_FREQ ; i <= MAX_FREQ ; i++){
