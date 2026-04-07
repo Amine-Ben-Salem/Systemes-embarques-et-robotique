@@ -5,7 +5,7 @@
 #include <chprintf.h>
 #include <motors.h>
 #include <stdlib.h>
-
+#include <selector.h>  
 #include "pi_regulator.h"
 #include "process_image.h"
 
@@ -55,18 +55,36 @@ static THD_FUNCTION(PiRegulator, arg) {
 
     while(1){
         time = chVTGetSystemTime();
-        
-        //computes the speed to give to the motors
-        //distance_cm is modified by the image processing thread
-        speed = pi_regulator(get_distance_cm(), GOAL_DISTANCE);
+		float current_distance = get_distance_cm();
+   		if(current_distance == 0) {
+            speed = 0;
+            speed_correction = 0;
+		//computes the speed to give to the motors
+		//distance_cm is modified by the image processing thread
+		speed = pi_regulator(get_distance_cm(), GOAL_DISTANCE);
+		} else {
+            // Calcul normal si on voit quelque chose
+            speed = pi_regulator(current_distance, GOAL_DISTANCE);
+            float factor = 1.0f;
+            // Gestion du sélecteur (vitesse)
+            switch(get_selector()){
+				case 0:  factor = 0.5f;  break; 
+				case 3:  factor = 0.75f; break; 
+				case 11: factor = 1.0f;  break; 
+				case 15: factor = 1.5f;  break; 
+				default: factor = 1.0f;  break;
+            }
+
+		speed = (int16_t)(speed * factor);
         //computes a correction factor to let the robot rotate to be in front of the line
         speed_correction = (get_line_position() - (IMAGE_BUFFER_SIZE/2));
-
         //if the line is nearly in front of the camera, don't rotate
-        if(abs(speed_correction) < ROTATION_THRESHOLD){
-        	speed_correction = 0;
-        }
-
+		if(abs(speed_correction) < ROTATION_THRESHOLD){
+			speed_correction = 0;
+		} else {
+			speed_correction = (int16_t)(speed_correction * factor); 
+		}
+		}
 		if (enabled_motors){
 			//applies the speed from the PI regulator and the correction for the rotation
 			right_motor_set_speed(speed - ROTATION_COEFF * speed_correction);

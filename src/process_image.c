@@ -35,6 +35,8 @@ uint16_t extract_line_width(uint8_t *buffer){
 	//performs an average
 	for(uint16_t i = 0 ; i < IMAGE_BUFFER_SIZE ; i++){
 		mean += buffer[i];
+		chprintf((BaseSequentialStream *)&SDU1, "Pixel[%d]: %d\n", i/2, buffer[i/2]);
+
 	}
 	mean /= IMAGE_BUFFER_SIZE;
 
@@ -45,29 +47,29 @@ uint16_t extract_line_width(uint8_t *buffer){
 		{ 
 			//the slope must at least be WIDTH_SLOPE wide and is compared
 		    //to the mean of the image
-		    if(buffer[i] > mean && buffer[i+WIDTH_SLOPE] < mean)
+		    if(buffer[i] > mean && buffer[i+WIDTH_SLOPE] < 30 ) // DETECT A SLOPE 
 		    {
 		        begin = i;
-		        stop = 1;
+		        stop = 1; // LEAVE THE WHILE
 		    }
 		    i++;
 		}
 		//if a begin was found, search for an end
-		if (i < (IMAGE_BUFFER_SIZE - WIDTH_SLOPE) && begin)
+		if (i < (IMAGE_BUFFER_SIZE - WIDTH_SLOPE) && begin) // MINIMUM WIDTH SLOPE NEEDED ALWAYS
 		{
-		    stop = 0;
+		    stop = 0; // TO ENTER THE WHILE
 		    
 		    while(stop == 0 && i < IMAGE_BUFFER_SIZE)
 		    {
-		        if(buffer[i] > mean && buffer[i-WIDTH_SLOPE] < mean)
+		        if(buffer[i] > mean && buffer[i-WIDTH_SLOPE] < mean) // DETECTION OF A CLIMB   
 		        {
-		            end = i;
+		            end = i; // END FOUND
 		            stop = 1;
 		        }
 		        i++;
 		    }
 		    //if an end was not found
-		    if (i > IMAGE_BUFFER_SIZE || !end)
+		    if (i > IMAGE_BUFFER_SIZE || !end) 
 		    {
 		        line_not_found = 1;
 		    }
@@ -78,28 +80,35 @@ uint16_t extract_line_width(uint8_t *buffer){
 		}
 
 		//if a line too small has been detected, continues the search
-		if(!line_not_found && (end-begin) < MIN_LINE_WIDTH){
+		if(!line_not_found && (end-begin) < MIN_LINE_WIDTH){ // FOUND A LINE BUT SMALLER THAN THE MIN WIDTH
 			i = end;
 			begin = 0;
 			end = 0;
 			stop = 0;
 			wrong_line = 1;
+			chprintf((BaseSequentialStream *) &SDU1, "Line found but width too small\n");
 		}
-	}while(wrong_line);
+	}while(wrong_line); // CONTINUE SEARCHING FROM THE LAST END (RE-ENTERING THE DO LOOP)
 
 	if(line_not_found){
+		chprintf((BaseSequentialStream *) &SDU1, "Line not found\n");
 		begin = 0;
 		end = 0;
 		width = last_width;
+		chprintf((BaseSequentialStream *) &SDU1, "Last width = %d\n",last_width);
+		return 0;
 	}else{
 		last_width = width = (end - begin);
 		line_position = (begin + end)/2; //gives the line position.
+	    chprintf((BaseSequentialStream *) &SDU1, "Line found: begin=%d, end=%d, width=%d, position=%d\n", begin, end, width, line_position);
 	}
 
 	//sets a maximum width or returns the measured width
-	if((PXTOCM/width) > MAX_DISTANCE){
+	if((PXTOCM/width) > MAX_DISTANCE && width != 0){
+	    chprintf((BaseSequentialStream *) &SDU1, "Returning max distance\n");
 		return PXTOCM/MAX_DISTANCE;
 	}else{
+		chprintf((BaseSequentialStream *) &SDU1, "Not Returning max distance\n");
 		return width;
 	}
 }
@@ -181,7 +190,10 @@ static THD_FUNCTION(ProcessImage, arg) {
 		//converts the width into a distance between the robot and the camera
 		if(lineWidth){
 			distance_cm = PXTOCM/lineWidth;
-		}
+		
+		} else {
+    distance_cm = GOAL_DISTANCE;  // STOP MOTORS
+}
 
 		if(send_to_computer){
 			//sends to the computer the image
@@ -193,6 +205,7 @@ static THD_FUNCTION(ProcessImage, arg) {
 }
 
 float get_distance_cm(void){
+	chprintf((BaseSequentialStream *) &SDU1, "Ndistance = \n%d", distance_cm);
 	return distance_cm;
 }
 
