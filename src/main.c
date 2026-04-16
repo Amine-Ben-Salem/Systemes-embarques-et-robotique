@@ -33,9 +33,10 @@ int main(void) {
     chSysInit();
     mpu_init();
     messagebus_init(&bus, &bus_lock, &bus_condvar);
-    proximity_start();
-    serial_start();
     usb_start();
+    serial_start();
+    proximity_start();
+    calibrate_ir(); 
     //dcmi_start();
     //po8030_start();
     //motors_init();
@@ -47,9 +48,10 @@ int main(void) {
     //pi_regulator_start();
     //process_image_start();
 
-    while (1)
+    while (1){
         distance = min_distance();
         chThdSleepMilliseconds(200);
+    }
 }
 
 /* Protection contre le stack smashing */
