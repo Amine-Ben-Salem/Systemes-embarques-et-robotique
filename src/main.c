@@ -2,16 +2,12 @@
 #include <hal.h>
 #include <memory_protection.h>
 #include <usbcfg.h>
-//#include <motors.h>
-//#include <camera/po8030.h>
 #include <chprintf.h>
 #include <spi_comm.h>
 #include "proximity_proj.h"
 #include "main.h"
-//#include "pi_regulator.h"
-//#include "process_image.h"
 
-/* Envoi brut d'un tableau d'octets vers le PC (pour plotImage) */
+
 void SendUint8ToComputer(uint8_t *data, uint16_t size) {
     chSequentialStreamWrite((BaseSequentialStream *)&SD3, (uint8_t *)"START", 5);
     chSequentialStreamWrite((BaseSequentialStream *)&SD3, (uint8_t *)&size, sizeof(uint16_t));
@@ -37,16 +33,7 @@ int main(void) {
     serial_start();
     proximity_start();
     calibrate_ir(); 
-    //dcmi_start();
-    //po8030_start();
-    //motors_init();
     spi_comm_start();   // LEDs RGB + bouton utilisateur (via ESP32)
-
-    //select_color_detection(GREEN_COLOR);
-    //set_enabled_motors(true);
-
-    //pi_regulator_start();
-    //process_image_start();
 
     while (1){
         distance = min_distance();
@@ -54,7 +41,7 @@ int main(void) {
     }
 }
 
-/* Protection contre le stack smashing */
+/* STACK SMASHING PROTECTION (VERY IMPORTANT !!!) */
 #define STACK_CHK_GUARD 0xe2dee396
 uintptr_t __stack_chk_guard = STACK_CHK_GUARD;
 void __stack_chk_fail(void) { chSysHalt("Stack smashing detected"); }
