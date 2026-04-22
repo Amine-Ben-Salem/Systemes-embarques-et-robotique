@@ -28,5 +28,5 @@ build/
 # Windows specific files but always use if another user can work under Windows
 Thumbs.db
 
-# settings.json
+# settings.json // added .vscode/settings.json to gitignore
 .vscode/settings.json
