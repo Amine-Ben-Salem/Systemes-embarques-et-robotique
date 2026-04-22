@@ -30,3 +30,4 @@ Thumbs.db
 
 # settings.json // added .vscode/settings.json to gitignore
 .vscode/settings.json
+.vscode/settings.json
