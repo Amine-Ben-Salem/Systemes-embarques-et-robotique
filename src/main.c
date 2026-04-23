@@ -7,11 +7,15 @@
 #include <memory_protection.h>
 #include <usbcfg.h>
 #include <chprintf.h>
+#include <sensors/proximity.h>
+#include <motors.h>
 
 // In order to be able to use the RGB LEDs and User button
 // These funtcions are handled by the ESP32 and the communication with the uC is done via SPI
 #include <spi_comm.h>
+
 #include "proximity_proj.h"
+#include "pi_regulator.h"
 #include "main.h"
 
 
@@ -24,35 +28,42 @@ void SendUint8ToComputer(uint8_t *data, uint16_t size) {
 messagebus_t bus;
 MUTEX_DECL(bus_lock);
 CONDVAR_DECL(bus_condvar);
+
 static void serial_start(void) {
     static SerialConfig ser_cfg = { 115200, 0, 0, 0 };
     sdStart(&SD3, &ser_cfg);
 }
 
-static uint64_t distance = 0;
+
 
 int main(void) {
     halInit();
     chSysInit();
     mpu_init();
-    messagebus_init(&bus, &bus_lock, &bus_condvar);
-    usb_start();
+
     //starts the serial communication
     serial_start();
+
+    // proximity sensor initialization and calibration
+    messagebus_init(&bus, &bus_lock, &bus_condvar);
     proximity_start();
     calibrate_ir(); 
-    spi_comm_start();   // LEDs RGB + bouton utilisateur (via ESP32)
+
     //start the USB communication
     usb_start();
-    //inits the motors
-    motors_init();
-
     //starts RGB LEDS and User button managment
     spi_comm_start();
 
+    //inits the motors
+    motors_init();
+
+    pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
+    set_enabled_motors(true); // we start with the motors disabled for now
+
     while (1){
-        distance = min_distance();
-        chThdSleepMilliseconds(200);
+        get_IR_distance(); // calls the function in proximity_proj.c that updates the distance and the id of the IR sensor
+                            // with the minimum value, used in the pi_regulator thread
+        chThdSleepMilliseconds(100);
     }
 }
 
