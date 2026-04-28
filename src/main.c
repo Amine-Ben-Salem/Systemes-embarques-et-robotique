@@ -13,7 +13,7 @@
 // In order to be able to use the RGB LEDs and User button
 // These funtcions are handled by the ESP32 and the communication with the uC is done via SPI
 #include <spi_comm.h>
-
+#include "audio_proj.h"
 #include "proximity_proj.h"
 #include "pi_regulator.h"
 #include "main.h"
@@ -57,12 +57,16 @@ int main(void) {
     //inits the motors
     motors_init();
 
+    audio_start();
+
+    
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
+
+
     set_enabled_motors(true); // we start with the motors disabled for now
 
     while (1){
-        get_IR_distance(); // calls the function in proximity_proj.c that updates the distance and the id of the IR sensor
-                            // with the minimum value, used in the pi_regulator thread
+        get_IR_distance();
         chThdSleepMilliseconds(100);
     }
 }

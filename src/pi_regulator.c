@@ -8,12 +8,13 @@
 
 #include "pi_regulator.h"
 #include "proximity_proj.h"
+#include "audio_proj.h"
 
-#define DEBUG_PI_REGULATOR // comment to disable
+//#define DEBUG_PI_REGULATOR // comment to disable
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
-static bool enabled_motors = false;
+//static bool enabled_motors = false;
 
 static bool error_detection = false; // set to true if we detect an error in the IR sensor readings, 
 //for example if IR3 is the closest but neither IR2 nor IR4 are detected, 
@@ -185,6 +186,7 @@ static THD_FUNCTION(PiRegulator, arg) {
         //     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
         // #endif
         // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
+        uint8_t enabled_motors = get_enabled_motors();
 		if (enabled_motors && (speed != 0)) {
             do_correction(get_id_IR(), get_id_IR_2nd());
             if (!error_detection) {
@@ -222,14 +224,10 @@ void pi_regulator_start(void) {
 	chThdCreateStatic(waPiRegulator, sizeof(waPiRegulator), NORMALPRIO, PiRegulator, NULL);
 }
 
-// control the motors from outside the regulator thread, for example in main.c to start/stop the robot
-void set_enabled_motors(bool enable) {
-	enabled_motors = enable;
-}
 
 // function to be called in main.c when the "user button" is pressed to toggle the state of the motors (later sound)
-void toggle_enabled_motors() {
-	enabled_motors = !enabled_motors;
-}
+// void toggle_enabled_motors() {
+// 	enabled_motors = !enabled_motors;
+// }
 
 
