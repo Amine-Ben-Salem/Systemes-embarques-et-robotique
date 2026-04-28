@@ -61,8 +61,6 @@ int main(void) {
     set_enabled_motors(true); // we start with the motors disabled for now
 
     while (1){
-        get_IR_distance(); // calls the function in proximity_proj.c that updates the distance and the id of the IR sensor
-                            // with the minimum value, used in the pi_regulator thread
         chThdSleepMilliseconds(100);
     }
 }
