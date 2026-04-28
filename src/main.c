@@ -9,11 +9,15 @@
 #include <chprintf.h>
 #include <sensors/proximity.h>
 #include <motors.h>
+#include <audio/microphone.h>
+#include <arm_math.h>
 
 // In order to be able to use the RGB LEDs and User button
 // These funtcions are handled by the ESP32 and the communication with the uC is done via SPI
 #include <spi_comm.h>
+
 #include "audio_proj.h"
+#include "fft.h"
 #include "proximity_proj.h"
 #include "pi_regulator.h"
 #include "main.h"
@@ -57,9 +61,9 @@ int main(void) {
     //inits the motors
     motors_init();
 
-    audio_start();
+    mic_start(&processAudioData);
+    audio_proj_start();
 
-    
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
 
