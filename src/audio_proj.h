@@ -15,7 +15,7 @@ typedef enum {
 } BUFFER_NAME_t;
 
 
-void processAudioData(int16_t *data, uint16_t num_samples);
+void processAudioData(uint16_t *data, uint16_t num_samples);
 
 void set_enabled_motors(bool enable);
 

@@ -187,6 +187,11 @@ static THD_FUNCTION(PiRegulator, arg) {
         // #endif
         // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
         uint8_t enabled_motors = get_enabled_motors();
+        #ifdef DEBUG_PI_REGULATOR
+            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+            chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d step/s\n\r", enabled_motors);
+        #endif DEBUG_PI_REGULATOR
+
 		if (enabled_motors && (speed != 0)) {
             do_correction(get_id_IR(), get_id_IR_2nd());
             if (!error_detection) {

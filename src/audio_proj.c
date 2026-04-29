@@ -9,7 +9,9 @@
 #include "main.h"
 #include "fft.h"
 
+#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 
+//static mutex_t bufferMtx;
 
 //2 times FFT_SIZE because these arrays contain complex numbers (real + imaginary)
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -29,8 +31,8 @@ static uint8_t enabled_motors = 0;
 #define FREQ_STOP_H  18 // 18*15.625 = 281.25Hz
 #define FREQ_RUN_L   24 // 24*15.625 = 375Hz
 #define FREQ_RUN_H   26 // 26*15.625 = 406.25Hz
-#define MAX_FREQ   100
-#define MIN_FREQ   5
+#define MAX_FREQ   30
+#define MIN_FREQ   12
 
 
 /*
@@ -52,10 +54,20 @@ void sound_remote(float* data){
 	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
         enabled_motors = 1;
+		#ifdef DEBUG_AUDIO
+    		float freq = max_norm_index * 16000.0f / FFT_SIZE;
+			chprintf((BaseSequentialStream *)&SDU1, " freq=%.2f Hz \r\n",freq);
+			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
+			#endif
     }
-	//RUN
+	//SROP
 	if(max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H){
         enabled_motors = 0;
+		#ifdef DEBUG_AUDIO
+    		float freq = max_norm_index * 16000.0f / FFT_SIZE;
+			chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
+			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
+		#endif		
 	}
 }
 /*
@@ -67,7 +79,7 @@ void sound_remote(float* data){
 *							so we have [micRight1, micLeft1, micBack1, micFront1, micRight2, etc...]
 *	uint16_t num_samples	Tells how many data we get in total (should always be 640)
 */
-void processAudioData(int16_t *data, uint16_t num_samples){
+void processAudioData(uint16_t *data, uint16_t num_samples){
 
 	/*
 	*
@@ -186,7 +198,7 @@ static THD_FUNCTION(AudioProj, arg) {
 
 		chSysLock();
 
-		doFFT_optimized(FFT_SIZE, bufferCmplxInput);
+		doFFT_optimized(bufferCmplxInput,FFT_SIZE);
 
 		chSysUnlock();
 
