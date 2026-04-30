@@ -21,6 +21,7 @@
 #include "proximity_proj.h"
 #include "pi_regulator.h"
 #include "main.h"
+#include <audio/play_melody.h>
 
 
 void SendUint8ToComputer(uint8_t *data, uint16_t size) {
@@ -62,13 +63,14 @@ int main(void) {
     motors_init();
 
     mic_start(&processAudioData);
-    audio_proj_start();
+    //audio_proj_start();
 
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
+    playMelodyStart(); // melody play
+    playMelody(MARIO, ML_SIMPLE_PLAY, NULL);
 
     set_enabled_motors(true); // we start with the motors disabled for now
-
     while (1){
         get_IR_distance();
         chThdSleepMilliseconds(100);
