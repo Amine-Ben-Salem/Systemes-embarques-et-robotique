@@ -63,8 +63,6 @@ int main(void) {
     motors_init();
 
     mic_start(&processAudioData);
-    //audio_proj_start();
-
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
     playMelodyStart(); // melody play

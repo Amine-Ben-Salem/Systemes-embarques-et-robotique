@@ -197,7 +197,7 @@ static THD_FUNCTION(PiRegulator, arg) {
 
 		if (enabled_motors && (speed != 0)) {
             do_correction(get_id_IR(), get_id_IR_2nd());
-            playMelody(EXTERNAL_SONG,1,ALARM);
+            playMelody(EXTERNAL_SONG,0,ALARM);
             if (!error_detection) {
                 //applies the speed from the PI regulator and the correction for the rotation (no error in readings)
                 speed_right = speed_sign*( speed + rot_sign_right  * speed_correction);

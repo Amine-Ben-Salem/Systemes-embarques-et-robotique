@@ -191,50 +191,6 @@ float* get_audio_buffer_ptr(BUFFER_NAME_t name){
 	}
 }
 
-// static THD_WORKING_AREA(waAudioProj, 1024);
-// static THD_FUNCTION(AudioProj, arg) {
-
-//     chRegSetThreadName(__FUNCTION__);
-//     (void)arg;
-
-//     while(1){
-
-//         float* bufferCmplxInput = get_audio_buffer_ptr(LEFT_CMPLX_INPUT);
-
-//         float* bufferOutput = get_audio_buffer_ptr(LEFT_OUTPUT);
-
-//         //uint16_t size = ReceiveInt16FromComputer((BaseSequentialStream *) &SD3, bufferCmplxInput, FFT_SIZE);
-
-
-// 		/*
-
-// 		*   Optimized FFT
-
-// 		*/
-
-// 		chSysLock();
-
-// 		doFFT_optimized(bufferCmplxInput,FFT_SIZE);
-
-// 		chSysUnlock();
-
-// 		/*
-
-// 		*   End of optimized FFT
-
-// 		*/
-
-// 		chSysLock();
-
-// 		arm_cmplx_mag_f32(bufferCmplxInput, bufferOutput, FFT_SIZE);
-
-// 		chSysUnlock();
-//     }
-// }
-
-// void audio_proj_start(void) {
-// 	chThdCreateStatic(waAudioProj, sizeof(waAudioProj), NORMALPRIO, AudioProj, NULL);
-// }
 
 // control the motors from outside the regulator thread, for example in main.c to start/stop the robot
 void set_enabled_motors(bool enable) {
