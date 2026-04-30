@@ -21,7 +21,7 @@
 #include "proximity_proj.h"
 #include "pi_regulator.h"
 #include "main.h"
-#include <audio/play_melody.h>
+#include "melody_proj.h"
 
 
 void SendUint8ToComputer(uint8_t *data, uint16_t size) {
