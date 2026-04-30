@@ -22,7 +22,7 @@ static bool error_detection = false; // set to true if we detect an error in the
 //This variable can be used to trigger an alert or a specific behavior in the robot when such an error is detected.
 
 // local global variables in pi_regulator.c
-static int16_t speed_correction = 1;
+static int16_t speed_correction = 200;
 static int8_t speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
 static int8_t rot_sign_right = 1;
 static int8_t rot_sign_left = 1;
@@ -92,42 +92,40 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = -1;
-        speed_correction = 110;
     }
 
     if (id_IR == 1) { // IR2 REVERSE
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = -1;
-        speed_correction = 200;
+        speed_correction += 200;
     }
     
     if (id_IR == 7) { // IR8 REVERSE
         rot_sign_right = -1;
         rot_sign_left = 1;
         speed_sign = -1;
-        speed_correction = 110;
     }
 
     if (id_IR == 6) { // IR7 REVERSE
         rot_sign_right = -1;
         rot_sign_left = 1;
         speed_sign = -1;
-        speed_correction = 200;
+        speed_correction += 200;
     }
 
     if (id_IR == 3) { // IR4 FORWARD
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = 1;
-        speed_correction = 150;
+        speed_correction += 100;
     }
 
     if (id_IR == 4) { // IR5 FORWARD
         rot_sign_right = -1;
         rot_sign_left  =  1;
         speed_sign = 1;
-        speed_correction = 150;
+        speed_correction += 100;
     }
 
     if (id_IR == 2) { // IR3 SPECIAL
@@ -135,13 +133,13 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
             rot_sign_right = 1;
             rot_sign_left = -1;
             speed_sign = -1;
-            speed_correction = 350; // to turn more
+            speed_correction += 300; // to turn more
         }
         else if (id_IR_2nd == 3) { // IR4 FORWARD
             rot_sign_right = 1;
             rot_sign_left = -1;
             speed_sign = 1;
-            speed_correction = 350; // to turn more
+            speed_correction += 300; // to turn more
         }
     }
     if (id_IR == 5) { // IR6 SPECIAL
@@ -149,13 +147,13 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
             rot_sign_right = -1;
             rot_sign_left = 1;
             speed_sign = 1;
-            speed_correction = 350; // to turn more
+            speed_correction += 300;// to turn more
         }
         else if (id_IR_2nd == 6) { // IR7 REVERSE
             rot_sign_right = -1;
             rot_sign_left = 1;
             speed_sign = -1;
-            speed_correction = 350; // to turn more
+            speed_correction += 300; // to turn more
         }
     }
     return;
@@ -220,7 +218,7 @@ static THD_FUNCTION(PiRegulator, arg) {
         rot_sign_right = 1;
         rot_sign_left = 1;
         //100Hz PI regulator frequency (approximately of course)
-        chThdSleepUntilWindowed(time, time + MS2ST(100));
+        chThdSleepUntilWindowed(time, time + MS2ST(5));
     }
 }
 
