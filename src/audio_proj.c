@@ -26,13 +26,13 @@ static float micBack_output[FFT_SIZE];
 
 static uint8_t enabled_motors = 0;
  
-#define MIN_VALUE_THRESHOLD 10000
+#define MIN_VALUE_THRESHOLD 10000.0f
 #define FREQ_STOP_L  16 // 16*15.625 = 250Hz
-#define FREQ_STOP_H  18 // 18*15.625 = 281.25Hz
+#define FREQ_STOP_H  16.5 // 16.5*15.625 = 257.8125Hz
 #define FREQ_RUN_L   24 // 24*15.625 = 375Hz
-#define FREQ_RUN_H   26 // 26*15.625 = 406.25Hz
-#define MAX_FREQ   30
-#define MIN_FREQ   12
+#define FREQ_RUN_H   24.5 // 24.5*15.625 = 382.8125Hz
+#define MAX_FREQ   75
+#define MIN_FREQ   15
 
 
 /*
@@ -50,14 +50,18 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
+	chprintf((BaseSequentialStream *)&SDU1, " Max Norme index =%d  \r\n",max_norm_index);
 
 	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
         enabled_motors = 1;
 		#ifdef DEBUG_AUDIO
-    		float freq = max_norm_index * 16000.0f / FFT_SIZE;
+    		float freq = max_norm_index * 15.625f;
+			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
 			chprintf((BaseSequentialStream *)&SDU1, " freq=%.2f Hz \r\n",freq);
 			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
+			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
+			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MAX DETECTED \r\n");
 			#endif
     }
 	//SROP
@@ -65,10 +69,19 @@ void sound_remote(float* data){
         enabled_motors = 0;
 		#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 16000.0f / FFT_SIZE;
+			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
 			chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
 			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
+			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
+			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MIN DETECTED \r\n");
 		#endif		
 	}
+	float freq = max_norm_index * 16000.0f / FFT_SIZE;
+	chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
+	chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
+	chprintf((BaseSequentialStream *)&SDU1," NOTHING DETECTED \r\n");
+	chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
+
 }
 /*
 *	Callback called when the demodulation of the four microphones is done.
