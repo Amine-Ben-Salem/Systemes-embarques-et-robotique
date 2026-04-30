@@ -27,11 +27,11 @@ static float micBack_output[FFT_SIZE];
 static uint8_t enabled_motors = 0;
  
 #define MIN_VALUE_THRESHOLD 10000.0f
-#define FREQ_STOP_L  16 // 16*15.625 = 250Hz
-#define FREQ_STOP_H  16.5 // 16.5*15.625 = 257.8125Hz
-#define FREQ_RUN_L   24 // 24*15.625 = 375Hz
-#define FREQ_RUN_H   24.5 // 24.5*15.625 = 382.8125Hz
-#define MAX_FREQ   75
+#define FREQ_STOP_L  128 // 126.5*15.625 = 1976.5625Hz
+#define FREQ_STOP_H  132 // 130.5*15.625 = 2039.0625Hz
+#define FREQ_RUN_L   95.5 // 94.5*15.625 = 1476.5625Hz
+#define FREQ_RUN_H   100 // 98.5*15.625 = 1539.0625Hz
+#define MAX_FREQ   150
 #define MIN_FREQ   15
 
 
@@ -50,6 +50,7 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
+	chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
 	chprintf((BaseSequentialStream *)&SDU1, " Max Norme index =%d  \r\n",max_norm_index);
 
 	//RUN
@@ -57,12 +58,11 @@ void sound_remote(float* data){
         enabled_motors = 1;
 		#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 15.625f;
-			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
 			chprintf((BaseSequentialStream *)&SDU1, " freq=%.2f Hz \r\n",freq);
 			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
 			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
 			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MAX DETECTED \r\n");
-			#endif
+		#endif
     }
 	//SROP
 	if(max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H){
@@ -76,12 +76,15 @@ void sound_remote(float* data){
 			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MIN DETECTED \r\n");
 		#endif		
 	}
-	float freq = max_norm_index * 16000.0f / FFT_SIZE;
-	chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
-	chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
-	chprintf((BaseSequentialStream *)&SDU1," NOTHING DETECTED \r\n");
-	chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
-
+	else {
+		#ifdef DEBUG_AUDIO
+			float freq = max_norm_index * 16000.0f / FFT_SIZE;
+			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
+			chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
+			chprintf((BaseSequentialStream *)&SDU1," NOTHING DETECTED \r\n");
+			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
+		#endif
+	}
 }
 /*
 *	Callback called when the demodulation of the four microphones is done.
@@ -188,50 +191,50 @@ float* get_audio_buffer_ptr(BUFFER_NAME_t name){
 	}
 }
 
-static THD_WORKING_AREA(waAudioProj, 1024);
-static THD_FUNCTION(AudioProj, arg) {
+// static THD_WORKING_AREA(waAudioProj, 1024);
+// static THD_FUNCTION(AudioProj, arg) {
 
-    chRegSetThreadName(__FUNCTION__);
-    (void)arg;
+//     chRegSetThreadName(__FUNCTION__);
+//     (void)arg;
 
-    while(1){
+//     while(1){
 
-        float* bufferCmplxInput = get_audio_buffer_ptr(LEFT_CMPLX_INPUT);
+//         float* bufferCmplxInput = get_audio_buffer_ptr(LEFT_CMPLX_INPUT);
 
-        float* bufferOutput = get_audio_buffer_ptr(LEFT_OUTPUT);
+//         float* bufferOutput = get_audio_buffer_ptr(LEFT_OUTPUT);
 
-        //uint16_t size = ReceiveInt16FromComputer((BaseSequentialStream *) &SD3, bufferCmplxInput, FFT_SIZE);
+//         //uint16_t size = ReceiveInt16FromComputer((BaseSequentialStream *) &SD3, bufferCmplxInput, FFT_SIZE);
 
 
-		/*
+// 		/*
 
-		*   Optimized FFT
+// 		*   Optimized FFT
 
-		*/
+// 		*/
 
-		chSysLock();
+// 		chSysLock();
 
-		doFFT_optimized(bufferCmplxInput,FFT_SIZE);
+// 		doFFT_optimized(bufferCmplxInput,FFT_SIZE);
 
-		chSysUnlock();
+// 		chSysUnlock();
 
-		/*
+// 		/*
 
-		*   End of optimized FFT
+// 		*   End of optimized FFT
 
-		*/
+// 		*/
 
-		chSysLock();
+// 		chSysLock();
 
-		arm_cmplx_mag_f32(bufferCmplxInput, bufferOutput, FFT_SIZE);
+// 		arm_cmplx_mag_f32(bufferCmplxInput, bufferOutput, FFT_SIZE);
 
-		chSysUnlock();
-    }
-}
+// 		chSysUnlock();
+//     }
+// }
 
-void audio_proj_start(void) {
-	chThdCreateStatic(waAudioProj, sizeof(waAudioProj), NORMALPRIO, AudioProj, NULL);
-}
+// void audio_proj_start(void) {
+// 	chThdCreateStatic(waAudioProj, sizeof(waAudioProj), NORMALPRIO, AudioProj, NULL);
+// }
 
 // control the motors from outside the regulator thread, for example in main.c to start/stop the robot
 void set_enabled_motors(bool enable) {

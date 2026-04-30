@@ -190,7 +190,7 @@ static THD_FUNCTION(PiRegulator, arg) {
         #ifdef DEBUG_PI_REGULATOR
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
             chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d step/s\n\r", enabled_motors);
-        #endif DEBUG_PI_REGULATOR
+        #endif
 
 		if (enabled_motors && (speed != 0)) {
             do_correction(get_id_IR(), get_id_IR_2nd());
