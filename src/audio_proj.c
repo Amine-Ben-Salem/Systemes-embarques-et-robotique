@@ -10,7 +10,7 @@
 #include "fft.h"
 
 #define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
-
+static bool run_mode = 1;
 //static mutex_t bufferMtx;
 
 //2 times FFT_SIZE because these arrays contain complex numbers (real + imaginary)
@@ -56,6 +56,7 @@ void sound_remote(float* data){
 	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
         enabled_motors = 1;
+		run_mode = 1;
 		#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 15.625f;
 			chprintf((BaseSequentialStream *)&SDU1, " freq=%.2f Hz \r\n",freq);
@@ -67,6 +68,7 @@ void sound_remote(float* data){
 	//SROP
 	if(max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H){
         enabled_motors = 0;
+		run_mode = 0;
 		#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 16000.0f / FFT_SIZE;
 			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
@@ -196,6 +198,11 @@ float* get_audio_buffer_ptr(BUFFER_NAME_t name){
 void set_enabled_motors(bool enable) {
 	enabled_motors = enable;
 }
+
+bool _run_mode(void){
+	return run_mode;
+}
+
 
 uint8_t get_enabled_motors(void) {
     return enabled_motors;

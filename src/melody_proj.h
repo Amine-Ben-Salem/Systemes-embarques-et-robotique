@@ -82,6 +82,6 @@ static const melody_t fire_alarm_struct = {
     .length = sizeof(fire_alarm_melody)/sizeof(uint16_t),
 };
 
-static const melody_t* ALARM = &fire_alarm_struct;  // Pointeur vers la structure
+static const melody_t* ALARM = &fire_alarm_struct;  
 
 #endif /* MELODY_PROJ_H */

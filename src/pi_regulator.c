@@ -17,6 +17,14 @@
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
+#define MAX_STEPS 100
+
+int16_t leftBuffer[MAX_STEPS];
+int16_t rightBuffer[MAX_STEPS];
+
+uint16_t index = 0;
+
+
 //static bool enabled_motors = false;
 
 static bool error_detection = false; // set to true if we detect an error in the IR sensor readings, 
@@ -183,11 +191,11 @@ static THD_FUNCTION(PiRegulator, arg) {
         //computes the speed to give to the motors
         //get_IR_distance() is modified by proximity;c
         speed = pi_regulator(get_IR_distance(), GOAL_DISTANCE);
-        // #ifdef DEBUG_PI_REGULATOR
-        //     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
-        //     chprintf((BaseSequentialStream *)&SDU1, "Speed after pi_regulator: %.2f step/s\n\r", speed);
-        //     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
-        // #endif
+         #ifdef DEBUG_PI_REGULATOR
+            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+            chprintf((BaseSequentialStream *)&SDU1, "Speed after pi_regulator: %.2f step/s\n\r", speed);
+            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+        #endif
         // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
         uint8_t enabled_motors = get_enabled_motors();
         #ifdef DEBUG_PI_REGULATOR
@@ -210,6 +218,7 @@ static THD_FUNCTION(PiRegulator, arg) {
                 #endif
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
+                recordStep(speed_left,speed_right);
             }
 		}
 		else {
@@ -240,3 +249,10 @@ void pi_regulator_start(void) {
 // }
 
 
+void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
+    if (index < MAX_STEPS) {
+        leftBuffer[index] = leftSpeed;
+        rightBuffer[index] = rightSpeed;
+        index++;
+    }
+}

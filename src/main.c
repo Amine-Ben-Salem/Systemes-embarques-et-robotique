@@ -66,8 +66,6 @@ int main(void) {
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
     playMelodyStart(); // melody play
-    playMelody(MARIO, ML_SIMPLE_PLAY, NULL);
-
     set_enabled_motors(true); // we start with the motors disabled for now
     while (1){
         get_IR_distance();
