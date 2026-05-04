@@ -9,7 +9,7 @@
 #include "main.h"
 #include "fft.h"
 
-#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+//#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 static bool run_mode = 1;
 //static mutex_t bufferMtx;
 
@@ -50,8 +50,10 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
-	chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
-	chprintf((BaseSequentialStream *)&SDU1, " Max Norme index =%d  \r\n",max_norm_index);
+	#ifdef DEBUG_AUDIO
+		chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
+		chprintf((BaseSequentialStream *)&SDU1, " Max Norme index =%d  \r\n",max_norm_index);
+	#endif
 
 	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){

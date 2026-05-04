@@ -22,10 +22,8 @@
 int16_t leftBuffer[MAX_STEPS];
 int16_t rightBuffer[MAX_STEPS];
 
-uint16_t index = 0;
-
-
-//static bool enabled_motors = false;
+//uint16_t index = 0;
+static volatile bool should_play_alarm = false;
 
 static bool error_detection = false; // set to true if we detect an error in the IR sensor readings, 
 //for example if IR3 is the closest but neither IR2 nor IR4 are detected, 
@@ -172,7 +170,7 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
     return;
 } 
 
-static THD_WORKING_AREA(waPiRegulator, 1024);
+static THD_WORKING_AREA(waPiRegulator, 2048);
 static THD_FUNCTION(PiRegulator, arg) {
 
     chRegSetThreadName(__FUNCTION__);
@@ -181,8 +179,7 @@ static THD_FUNCTION(PiRegulator, arg) {
     systime_t time;
     int16_t speed = 0;
     int16_t speed_right = 0;
-    int16_t speed_left = 0;
-    
+    int16_t speed_left = 0;    
 
     while(1){
         
@@ -205,7 +202,7 @@ static THD_FUNCTION(PiRegulator, arg) {
 
 		if (enabled_motors && (speed != 0)) {
             do_correction(get_id_IR(), get_id_IR_2nd());
-            playMelody(EXTERNAL_SONG,0,ALARM);
+            should_play_alarm = true;      
             if (!error_detection) {
                 //applies the speed from the PI regulator and the correction for the rotation (no error in readings)
                 speed_right = speed_sign*( speed + rot_sign_right  * speed_correction);
@@ -218,11 +215,12 @@ static THD_FUNCTION(PiRegulator, arg) {
                 #endif
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
-                recordStep(speed_left,speed_right);
+               // recordStep(speed_left,speed_right);
             }
 		}
 		else {
 			//stop the motors
+            should_play_alarm = false;
 			right_motor_set_speed(0);
 			left_motor_set_speed(0);
 		}
@@ -237,8 +235,56 @@ static THD_FUNCTION(PiRegulator, arg) {
     }
 }
 
+
+// static THD_WORKING_AREA(waMelodyAlarm, 1024);
+// static THD_FUNCTION(MelodyAlarm, arg) {
+//     (void)arg;
+//     chRegSetThreadName("MelodyAlarm");
+//     while(1) {
+//         if (should_play_alarm) {
+//             playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, (melody_t*)ALARM);
+//         } else {
+//             stopCurrentMelody();
+//         }
+//         chThdSleepMilliseconds(300); 
+//     }
+// }
+
+
+static THD_WORKING_AREA(waMelodyAlarm, 1024);
+static THD_FUNCTION(MelodyAlarm, arg) {
+    (void)arg;
+    chRegSetThreadName("MelodyAlarm");
+
+    // Laisser le temps au thread PlayMelody de se suspendre
+    chThdSleepMilliseconds(200);
+
+    static bool was_playing = false;
+
+    while(1) {
+        if (should_play_alarm) {
+            if (!was_playing) {
+                // Première fois qu'on détecte le mouvement : forcer le lancement
+                playMelody(EXTERNAL_SONG, ML_FORCE_CHANGE, &ALARM_MELODY);
+                was_playing = true;
+            }
+            // Sinon la mélodie continue d'elle-même, on ne la coupe pas
+        } else {
+            if (was_playing) {
+                stopCurrentMelody();
+                was_playing = false;
+            }
+        }
+        chThdSleepMilliseconds(300);
+    }
+}
+
+
+
+
 // function to be called in main.c when wanting to instantiate the pi regulator thread
 void pi_regulator_start(void) {
+    chThdCreateStatic(waMelodyAlarm, sizeof(waMelodyAlarm), NORMALPRIO - 1, MelodyAlarm, NULL);
 	chThdCreateStatic(waPiRegulator, sizeof(waPiRegulator), NORMALPRIO, PiRegulator, NULL);
 }
 
@@ -249,10 +295,11 @@ void pi_regulator_start(void) {
 // }
 
 
-void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
-    if (index < MAX_STEPS) {
-        leftBuffer[index] = leftSpeed;
-        rightBuffer[index] = rightSpeed;
-        index++;
-    }
-}
+// void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
+//     if (index < MAX_STEPS) {
+//         leftBuffer[index] = leftSpeed;
+//         rightBuffer[index] = rightSpeed;
+//         index++;
+//     }
+// }
+

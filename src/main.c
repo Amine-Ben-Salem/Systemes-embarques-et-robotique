@@ -63,13 +63,14 @@ int main(void) {
     motors_init();
 
     mic_start(&processAudioData);
-    pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
-    playMelodyStart(); // melody play
+    dac_start();
+    playMelodyStart();
+    chThdSleepMilliseconds(50);
     
     set_enabled_motors(true); // we start with the motors disabled for now
+    pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
     while (1){
-        get_IR_distance();
         chThdSleepMilliseconds(100);
     }
 }
