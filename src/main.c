@@ -66,7 +66,6 @@ int main(void) {
 
     dac_start();
     playMelodyStart();
-    chThdSleepMilliseconds(50);
     
     set_enabled_motors(true); // we start with the motors disabled for now
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
