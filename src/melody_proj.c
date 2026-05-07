@@ -1,6 +1,5 @@
-
-
 #include "melody_proj.h"
+#include <audio/play_melody.h>
 
 static const uint16_t fire_alarm_melody[] = {
     NOTE_A4, NOTE_A4, NOTE_A4, NOTE_A4,

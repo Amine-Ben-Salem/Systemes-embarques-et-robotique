@@ -13,17 +13,23 @@
 #include "audio_proj.h"
 #include "melody_proj.h"
 
-//#define DEBUG_PI_REGULATOR // comment to disable
+#define DEBUG_PI_REGULATOR // comment to disable
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
 #define MAX_STEPS 100
 
+<<<<<<< HEAD
 static int16_t leftBuffer[MAX_STEPS];
 static int16_t rightBuffer[MAX_STEPS];
 static mutex_t buffer_mutex;
+=======
+static int16_t leftBuffer[MAX_STEPS]  = {0};
+static int16_t rightBuffer[MAX_STEPS] = {0};
+
+>>>>>>> origin/MiniProj(R)
 static uint16_t index = 0; //INDEX OF THE RECORD STEPS BUFFERS
-static uint16_t index_inv = 0; //INDEX OF THE RECORD STEPS BUFFERS INVERSED
+//static uint16_t index_inv = 0; //INDEX OF THE RECORD STEPS BUFFERS INVERSED
 
 static bool error_detection = false; // set to true if we detect an error in the IR sensor readings, 
 //for example if IR3 is the closest but neither IR2 nor IR4 are detected, 
@@ -47,6 +53,11 @@ int16_t pi_regulator(float distance, float goal){
     //================================
     // ADDED THIS CONDITION
     // Handles the case when there's no object detected or too far
+
+    #ifdef DEBUG_PI_REGULATOR
+        chprintf((BaseSequentialStream *)&SDU1, "Distance in fct pi_regulator: %.2f\n\r", distance);
+    #endif
+
     if (distance < 0) { 
         sum_error = 0; // for anti-windup, we reset the sum of the error when we are in the "no object" case
         return 0; // Stop the motors
@@ -170,16 +181,16 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
     return;
 } 
 
-static THD_WORKING_AREA(waPiRegulator, 2048);
+static THD_WORKING_AREA(waPiRegulator, 4096);
 static THD_FUNCTION(PiRegulator, arg) {
 
     chRegSetThreadName(__FUNCTION__);
     (void)arg;
     chMtxObjectInit(&buffer_mutex);
     systime_t time;
-    int16_t speed = 0;
-    int16_t speed_right = 0;
-    int16_t speed_left = 0;    
+    static int16_t speed = 0;
+    static int16_t speed_right = 0;
+    static int16_t speed_left = 0;    
 
     while(1){
         
@@ -187,34 +198,37 @@ static THD_FUNCTION(PiRegulator, arg) {
         
         //computes the speed to give to the motors
         //get_IR_distance() is modified by proximity;c
-        speed = pi_regulator(get_IR_distance(), GOAL_DISTANCE);
-         #ifdef DEBUG_PI_REGULATOR
-            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
-            chprintf((BaseSequentialStream *)&SDU1, "Speed after pi_regulator: %.2f step/s\n\r", speed);
-            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
-        #endif
-        // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
         uint8_t enabled_motors = get_enabled_motors();
-        #ifdef DEBUG_PI_REGULATOR
-            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
-            chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d step/s\n\r", enabled_motors);
-        #endif
-
-		if (enabled_motors && (speed != 0)) {
-            do_correction(get_id_IR(), get_id_IR_2nd());
-            if (!error_detection) {
+		if (enabled_motors) {
+            speed = pi_regulator(get_IR_distance(), GOAL_DISTANCE);
+            #ifdef DEBUG_PI_REGULATOR
+                chprintf((BaseSequentialStream *)&SDU1, "===================thread: pi_regulator===================\n\r");
+                chprintf((BaseSequentialStream *)&SDU1, "Speed after pi_regulator: %d step/s\n\r", speed);
+                chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+            #endif
+            // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
+            #ifdef DEBUG_PI_REGULATOR
+                chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d, error_detection : %d\n\r", enabled_motors,error_detection);
+                chprintf((BaseSequentialStream *)&SDU1, "Index record: %d \n\r", index);
+                chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+            #endif
+            
+            if (!error_detection && (speed != 0)) {
+                do_correction(get_id_IR(), get_id_IR_2nd());
                 //applies the speed from the PI regulator and the correction for the rotation (no error in readings)
                 speed_right = speed_sign*( speed + rot_sign_right  * speed_correction);
                 speed_left  = speed_sign*( speed + rot_sign_left   * speed_correction);
                 #ifdef DEBUG_PI_REGULATOR
-                    chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+                    chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
                     chprintf((BaseSequentialStream *)&SDU1, "Speed from regulation : %d step/s\n\r", speed);
                     chprintf((BaseSequentialStream *)&SDU1, "Speed right: %d step/s, Speed left: %d step/s\n\r", speed_right, speed_left);
+                    chprintf((BaseSequentialStream *)&SDU1, "Index record: %d\n\r", index);
                     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
                 #endif
-                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
+                //playMelody(EXTERNAL_SONG, ML_WAIT_AND_CHANGE, &ALARM_MELODY);
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
+<<<<<<< HEAD
                 chMtxLock(&buffer_mutex);
                 recordStep(speed_left, speed_right);
                 chMtxUnlock(&buffer_mutex);
@@ -236,24 +250,44 @@ static THD_FUNCTION(PiRegulator, arg) {
             chMtxUnlock(&buffer_mutex);		
             }
 
+=======
+                recordStep(speed_left,speed_right);
+            } else {
+                right_motor_set_speed(0);
+                left_motor_set_speed(0);
+            }
+		}
+		else {
+            #ifdef DEBUG_PI_REGULATOR
+                chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
+                chprintf((BaseSequentialStream *)&SDU1, "MOTOR DISABLED, DO REVERSE \n\r");
+                chprintf((BaseSequentialStream *)&SDU1, "Index: %d\n\r", index);
+                chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
+            #endif
+            if (index > 0) {
+                right_motor_set_speed(-rightBuffer[index]);
+                left_motor_set_speed(-leftBuffer[index]);
+                index--;
+            } else {
+                right_motor_set_speed(0);
+                left_motor_set_speed(0);
+            }
+        }
+>>>>>>> origin/MiniProj(R)
         // resets the variables for the next iteration
         speed_correction = 1;
         speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
         rot_sign_right = 1;
         rot_sign_left = 1;
-        //100Hz PI regulator frequency (approximately of course)
+        //10Hz PI regulator frequency (approximately of course)
         chThdSleepUntilWindowed(time, time + MS2ST(100));
     }
 }
 
 
-
-
-
-
 // function to be called in main.c when wanting to instantiate the pi regulator thread
 void pi_regulator_start(void) {
-	chThdCreateStatic(waPiRegulator, sizeof(waPiRegulator), NORMALPRIO, PiRegulator, NULL);
+	chThdCreateStatic(waPiRegulator, sizeof(waPiRegulator), NORMALPRIO+1, PiRegulator, NULL);
 }
 
 
@@ -268,6 +302,9 @@ void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
         leftBuffer[index] = leftSpeed;
         rightBuffer[index] = rightSpeed;
         index++;
+    }
+    else {
+        index = 0; // reset the index if we exceed the max steps, we will overwrite the previous steps but it is not a problem as we will not use them anymore
     }
 }
 
