@@ -63,6 +63,8 @@ int main(void) {
 
     dac_start();
     playMelodyStart();
+    playSoundFileStart();
+    chThdSleepMilliseconds(200);
     setSoundFileVolume(VOLUME_MAX);
     
     set_enabled_motors(true); // we start with the motors disabled for now
