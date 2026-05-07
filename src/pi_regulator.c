@@ -217,7 +217,7 @@ static THD_FUNCTION(PiRegulator, arg) {
                     chprintf((BaseSequentialStream *)&SDU1, "Index record: %d\n\r", index);
                     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
                 #endif
-                //playMelody(EXTERNAL_SONG, ML_WAIT_AND_CHANGE, &ALARM_MELODY);
+                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
                 recordStep(speed_left,speed_right);
