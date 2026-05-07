@@ -4,6 +4,7 @@
 #include <chprintf.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
+#include <leds.h>
 
 #include "audio_proj.h"
 #include "main.h"
@@ -42,6 +43,7 @@ static uint8_t enabled_motors = 0;
 void sound_remote(float* data){
 	float max_norm = MIN_VALUE_THRESHOLD;
 	int16_t max_norm_index = -1; 
+	static uint8_t compteur = 0;
 
 	//search for the highest peak
 	for(uint16_t i = MIN_FREQ ; i <= MAX_FREQ ; i++){
@@ -50,15 +52,24 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
-	//RUN
+	//RUN or STOP
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
-        enabled_motors = 1;
-		run_mode = 1;
-    }
-	//SROP
-	if(max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H){
-        enabled_motors = 0;
-		run_mode = 0;	
+		compteur++;
+		set_led(LED1,2);
+		if (compteur > 5) {
+			enabled_motors = 1;
+			compteur = 0;
+		}
+    } else if (max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H) {
+		compteur++;
+		set_led(LED1,2);
+		if (compteur > 5) {
+			enabled_motors = 0;
+			compteur = 0;
+		}
+	} else {
+		set_led(LED1,0);
+		compteur = 0;
 	}
 	#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 15.625f;

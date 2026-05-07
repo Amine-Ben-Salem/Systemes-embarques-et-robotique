@@ -67,7 +67,7 @@ int main(void) {
     chThdSleepMilliseconds(200);
     setSoundFileVolume(VOLUME_MAX);
     
-    set_enabled_motors(true); // we start with the motors disabled for now
+    set_enabled_motors(false); // we start with the motors disabled for now
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
     while (1){
