@@ -15,5 +15,5 @@ void pi_regulator_start(void);
 //handle motors
 void set_enabled_motors(bool enable);
 void toggle_enabled_motors(void);
-
+void recordStep(int16_t leftSpeed, int16_t rightSpeed);
 #endif /* PI_REGULATOR_H */

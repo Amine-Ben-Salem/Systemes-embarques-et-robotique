@@ -12,6 +12,10 @@
 #include <audio/microphone.h>
 #include <arm_math.h>
 
+#include <audio/play_sound_file.h>
+#include <audio/play_melody.h>
+#include <audio/audio_thread.h>
+
 // In order to be able to use the RGB LEDs and User button
 // These funtcions are handled by the ESP32 and the communication with the uC is done via SPI
 #include <spi_comm.h>
@@ -21,14 +25,8 @@
 #include "proximity_proj.h"
 #include "pi_regulator.h"
 #include "main.h"
-#include <audio/play_melody.h>
+#include "melody_proj.h"
 
-
-void SendUint8ToComputer(uint8_t *data, uint16_t size) {
-    chSequentialStreamWrite((BaseSequentialStream *)&SD3, (uint8_t *)"START", 5);
-    chSequentialStreamWrite((BaseSequentialStream *)&SD3, (uint8_t *)&size, sizeof(uint16_t));
-    chSequentialStreamWrite((BaseSequentialStream *)&SD3, data, size);
-}
 
 messagebus_t bus;
 MUTEX_DECL(bus_lock);
@@ -38,8 +36,6 @@ static void serial_start(void) {
     static SerialConfig ser_cfg = { 115200, 0, 0, 0 };
     sdStart(&SD3, &ser_cfg);
 }
-
-
 
 
 int main(void) {
@@ -64,17 +60,17 @@ int main(void) {
     motors_init();
 
     mic_start(&processAudioData);
-    //audio_proj_start();
 
+    dac_start();
+    playMelodyStart();
+    setSoundFileVolume(VOLUME_MAX);
+    
+    set_enabled_motors(true); // we start with the motors disabled for now
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
-    // playMelodyStart(); // melody play
-    // playMelody(MARIO, ML_SIMPLE_PLAY, NULL);
-
-    set_enabled_motors(true); // we start with the motors disabled for now
     while (1){
         get_IR_distance();
-        chThdSleepMilliseconds(5);
+        chThdSleepMilliseconds(100);
     }
 }
 

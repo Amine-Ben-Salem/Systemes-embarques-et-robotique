@@ -6,6 +6,8 @@
 #include <chprintf.h>
 #include <sensors/proximity.h>
 #include "proximity_proj.h"
+#include "audio_proj.h"
+
 
 #define MIN_VALUE_IR 50 // MINIMUM VALUE FOR IR DETECTION, BELOW THIS VALUE THE DISTANCE IS CONSIDERED AS OUT OF RANGE
 //#define DEBUG_IR  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
@@ -62,6 +64,11 @@ float get_IR_distance(void){
             value_ir = get_calibrated_prox(id_IR);
         }
     }
+    #ifdef DEBUG_IR
+        chprintf((BaseSequentialStream *)&SDU1, "=====================proximity_proj.c=======================\n\r");
+        chprintf((BaseSequentialStream *)&SDU1, "id_IR: %d , enabled motors state  : %d \n\r", id_IR ,get_enabled_motors());
+        chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");         
+    #endif
 
     if (id_IR  == -1) return -1.0F; // NO IR DETECTED (object too far)
 
@@ -80,15 +87,15 @@ float get_IR_distance(void){
         }
     }
     #ifdef DEBUG_IR
+        chprintf((BaseSequentialStream *)&SDU1, "=====================proximity_proj.c=======================\n\r");
+        chprintf((BaseSequentialStream *)&SDU1, "proximity proj: Enabled motors state  : %d \n\r", get_enabled_motors());
         if (id_IR_2nd != -1) {
-            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
             chprintf((BaseSequentialStream *)&SDU1, "id_min: %d , value_ir: %d , distance_mm: %.2f\n\r" 
                                             ,id_IR, value_ir, distance_mm(value_ir));
             chprintf((BaseSequentialStream *)&SDU1, "id_2nd: %d , value_ir: %d , distance_mm: %.2f\n\r" 
                                             ,id_IR_2nd, get_calibrated_prox(id_IR_2nd), distance_mm(get_calibrated_prox(id_IR_2nd)));
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");        
         } else {
-            chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
             chprintf((BaseSequentialStream *)&SDU1, "id_min: %d , value_ ir: %d , distance_mm: %.2f\n\r" 
                                             ,id_IR, value_ir, distance_mm(value_ir));
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");  

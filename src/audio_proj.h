@@ -18,7 +18,7 @@ typedef enum {
 void processAudioData(uint16_t *data, uint16_t num_samples);
 
 void set_enabled_motors(bool enable);
-
+bool _run_mode(void);
 uint8_t get_enabled_motors(void);
 
 //void audio_proj_start(void);

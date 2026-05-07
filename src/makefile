@@ -14,6 +14,7 @@ CSRC += ./main.c \
 		./proximity_proj.c \
 		./audio_proj.c \
 		./fft.c \
+		./melody_proj.c \
 
 #Header folders to include
 INCDIR += 
