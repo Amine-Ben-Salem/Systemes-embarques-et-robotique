@@ -12,6 +12,8 @@ static const uint16_t fire_alarm_melody[] = {
     NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5,
 };
 
+
+
 static const float fire_alarm_tempo[] = {
     8,8,8,8,
     8,8,8,8,
@@ -29,3 +31,4 @@ melody_t ALARM_MELODY = {
     .tempo  = fire_alarm_tempo,
     .length = sizeof(fire_alarm_melody) / sizeof(uint16_t),
 };
+

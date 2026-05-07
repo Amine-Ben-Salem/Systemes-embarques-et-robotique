@@ -19,15 +19,9 @@
 
 #define MAX_STEPS 100
 
-<<<<<<< HEAD
-static int16_t leftBuffer[MAX_STEPS];
-static int16_t rightBuffer[MAX_STEPS];
-static mutex_t buffer_mutex;
-=======
 static int16_t leftBuffer[MAX_STEPS]  = {0};
 static int16_t rightBuffer[MAX_STEPS] = {0};
 
->>>>>>> origin/MiniProj(R)
 static uint16_t index = 0; //INDEX OF THE RECORD STEPS BUFFERS
 //static uint16_t index_inv = 0; //INDEX OF THE RECORD STEPS BUFFERS INVERSED
 
@@ -186,7 +180,6 @@ static THD_FUNCTION(PiRegulator, arg) {
 
     chRegSetThreadName(__FUNCTION__);
     (void)arg;
-    chMtxObjectInit(&buffer_mutex);
     systime_t time;
     static int16_t speed = 0;
     static int16_t speed_right = 0;
@@ -228,29 +221,6 @@ static THD_FUNCTION(PiRegulator, arg) {
                 //playMelody(EXTERNAL_SONG, ML_WAIT_AND_CHANGE, &ALARM_MELODY);
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
-<<<<<<< HEAD
-                chMtxLock(&buffer_mutex);
-                recordStep(speed_left, speed_right);
-                chMtxUnlock(&buffer_mutex);
-            }
-		}
-		else {
-            stopCurrentMelody(); // STOP THE MELODY
-            index_inv = index; // to inverse the record of the steps for the backward movement
-            index = 0; // reset the index for the next forward movement
-            chMtxLock(&buffer_mutex);
-            chSysLock();
-            while (index_inv > 0) {
-                right_motor_set_speed(-rightBuffer[index_inv]);
-                left_motor_set_speed(-leftBuffer[index_inv]);
-                index_inv--;
-            }
-            set_enabled_motors(true); // we set the motors to enabled for the next forward movement, but they will be stopped immediately in the next loop iteration if the speed is zero
-            chSysUnlock();
-            chMtxUnlock(&buffer_mutex);		
-            }
-
-=======
                 recordStep(speed_left,speed_right);
             } else {
                 right_motor_set_speed(0);
@@ -273,7 +243,6 @@ static THD_FUNCTION(PiRegulator, arg) {
                 left_motor_set_speed(0);
             }
         }
->>>>>>> origin/MiniProj(R)
         // resets the variables for the next iteration
         speed_correction = 1;
         speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
