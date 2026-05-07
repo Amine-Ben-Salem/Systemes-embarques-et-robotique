@@ -9,7 +9,7 @@
 #include "main.h"
 #include "fft.h"
 
-//#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 static bool run_mode = 1;
 //static mutex_t bufferMtx;
 
@@ -31,7 +31,7 @@ static uint8_t enabled_motors = 0;
 #define FREQ_STOP_H  132 // 130.5*15.625 = 2039.0625Hz
 #define FREQ_RUN_L   95.5 // 94.5*15.625 = 1476.5625Hz
 #define FREQ_RUN_H   100 // 98.5*15.625 = 1539.0625Hz
-#define MAX_FREQ   150
+#define MAX_FREQ   200
 #define MIN_FREQ   15
 
 
@@ -50,45 +50,24 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
-	#ifdef DEBUG_AUDIO
-		chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
-		chprintf((BaseSequentialStream *)&SDU1, " Max Norme index =%d  \r\n",max_norm_index);
-	#endif
-
 	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
         enabled_motors = 1;
 		run_mode = 1;
-		#ifdef DEBUG_AUDIO
-    		float freq = max_norm_index * 15.625f;
-			chprintf((BaseSequentialStream *)&SDU1, " freq=%.2f Hz \r\n",freq);
-			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
-			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
-			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MAX DETECTED \r\n");
-		#endif
     }
 	//SROP
 	if(max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H){
         enabled_motors = 0;
-		run_mode = 0;
-		#ifdef DEBUG_AUDIO
-    		float freq = max_norm_index * 16000.0f / FFT_SIZE;
-			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
-			chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
-			chprintf((BaseSequentialStream *)&SDU1, " Enable motors =%d  \r\n",enabled_motors);
-			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
-			chprintf((BaseSequentialStream *)&SDU1, " FREQUENCE MIN DETECTED \r\n");
-		#endif		
+		run_mode = 0;	
 	}
-	else {
-		#ifdef DEBUG_AUDIO
-			float freq = max_norm_index * 16000.0f / FFT_SIZE;
-			chprintf((BaseSequentialStream *)&SDU1," ----------------------------------------------------- \r\n");
-			chprintf((BaseSequentialStream *)&SDU1," freq=%.2f Hz \r\n",freq);
-			chprintf((BaseSequentialStream *)&SDU1," NOTHING DETECTED \r\n");
-			chprintf((BaseSequentialStream *)&SDU1, " Max Norme =%2.f  \r\n",max_norm);
-		#endif
-	}
+	#ifdef DEBUG_AUDIO
+    		float freq = max_norm_index * 15.625f;
+			chprintf((BaseSequentialStream *)&SDU1,"--------------------audio_proj.c---------------------\r\n");
+			chprintf((BaseSequentialStream *)&SDU1,"Freq=%.2f Hz \r\n",freq);
+			chprintf((BaseSequentialStream *)&SDU1,"Enable motors =%d  \r\n",enabled_motors);
+			chprintf((BaseSequentialStream *)&SDU1,"Max Norme =%2.f, Max Norme Index = %d  \r\n",max_norm, max_norm_index);
+			chprintf((BaseSequentialStream *)&SDU1,"-----------------------------------------------------\r\n");
+	#endif
 }
 /*
 *	Callback called when the demodulation of the four microphones is done.
