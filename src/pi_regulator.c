@@ -14,7 +14,7 @@
 #include "audio_proj.h"
 #include "melody_proj.h"
 
-#define DEBUG_PI_REGULATOR // comment to disable
+//#define DEBUG_PI_REGULATOR // comment to disable
 
 #define GOAL_DISTANCE 35.0f // in mm !
 

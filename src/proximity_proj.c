@@ -10,18 +10,21 @@
 
 
 #define MIN_VALUE_IR 50 // MINIMUM VALUE FOR IR DETECTION, BELOW THIS VALUE THE DISTANCE IS CONSIDERED AS OUT OF RANGE
-//#define DEBUG_IR  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+#define DEBUG_IR  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 #define LUT_SIZE 11 // LUT (LOOK UP TABLE) FOR IR VALUES AND CORRESPONDING DISTANCES IN MM
 
-//RACHED'S HOME LUT
+//RACHED'S DESK LUT
 // static const int ir_vals[LUT_SIZE] = {3890, 3000, 1500, 600, 270, 150, 120, 90}; // BASED OF EXPERIMENTAL CALIBRATION,
 // static const int dist_mm[LUT_SIZE] = {5,   10,   15,   20,  25,  30,  35,  40}; // THESE VALUES MAY VARY DEPENDING ON THE ENVIRONMENT AND THE ROBOT,
 //                                                                                 //  THEY SHOULD BE ADJUSTED ACCORDINGLY
 
-//MED CLASSROOMS LUT
-static const int ir_vals[LUT_SIZE] = {3870,3800,3300,2500, 1100, 780, 510, 250, 131, 75, 30}; // BASED OF EXPERIMENTAL CALIBRATION,
-static const int dist_mm[LUT_SIZE] = {1   ,3   ,4   ,5   , 10  ,  12,  15,  20,  25, 30, 39}; // THESE VALUES MAY VARY DEPENDING ON THE ENVIRONMENT AND THE ROBOT,
-                                                                                //  THEY SHOULD BE ADJUSTED ACCORDINGLY
+// //MED CLASSROOMS LUT
+// static const int ir_vals[LUT_SIZE] = {3870,3800,3300,2500, 1100, 780, 510, 250, 131, 75, 30}; // BASED OF EXPERIMENTAL CALIBRATION,
+// static const int dist_mm[LUT_SIZE] = {1   ,3   ,4   ,5   , 10  ,  12,  15,   20,  25, 30, 35}; // THESE VALUES MAY VARY DEPENDING ON THE ENVIRONMENT AND THE ROBOT,
+    
+//MED AMINE'S DESK LUT
+static const int ir_vals[LUT_SIZE] = {3870,3700,1900, 820, 630, 360, 200, 110, 75, 30}; // BASED OF EXPERIMENTAL CALIBRATION,
+static const int dist_mm[LUT_SIZE] = {1   ,3   ,5   , 10  ,  12,  15,   20,  25, 30, 35};                                                                             //  THEY SHOULD BE ADJUSTED ACCORDINGLY
 
 static int8_t id_IR = -1;
 static int8_t id_IR_2nd = -1;
