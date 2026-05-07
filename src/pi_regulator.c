@@ -6,6 +6,7 @@
 #include <motors.h>
 #include <stdlib.h>
 #include <audio/play_melody.h>
+#include <leds.h>
 
 
 #include "pi_regulator.h"
@@ -192,6 +193,7 @@ static THD_FUNCTION(PiRegulator, arg) {
         //get_IR_distance() is modified by proximity;c
         uint8_t enabled_motors = get_enabled_motors();
 		if (enabled_motors) {
+            set_led(LED1,2); // stays on
             speed = pi_regulator(get_IR_distance(), GOAL_DISTANCE);
             #ifdef DEBUG_PI_REGULATOR
                 chprintf((BaseSequentialStream *)&SDU1, "===================thread: pi_regulator===================\n\r");
@@ -217,16 +219,19 @@ static THD_FUNCTION(PiRegulator, arg) {
                     chprintf((BaseSequentialStream *)&SDU1, "Index record: %d\n\r", index);
                     chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
                 #endif
-                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
+                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
                 recordStep(speed_left,speed_right);
             } else {
+                stopCurrentMelody();
                 right_motor_set_speed(0);
                 left_motor_set_speed(0);
             }
 		}
 		else {
+            set_led(LED1,0); // turns off
+            stopCurrentMelody();
             #ifdef DEBUG_PI_REGULATOR
                 chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
                 chprintf((BaseSequentialStream *)&SDU1, "MOTOR DISABLED, DO REVERSE \n\r");
