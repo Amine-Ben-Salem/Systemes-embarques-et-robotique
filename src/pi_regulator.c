@@ -14,7 +14,7 @@
 #include "audio_proj.h"
 #include "melody_proj.h"
 
-#define DEBUG_PI_REGULATOR // comment to disable
+//#define DEBUG_PI_REGULATOR // comment to disable
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
@@ -179,7 +179,6 @@ static THD_FUNCTION(PiRegulator, arg) {
 
     chRegSetThreadName(__FUNCTION__);
     (void)arg;
-
     systime_t time;
     static int16_t speed = 0;
     static int16_t speed_right = 0;

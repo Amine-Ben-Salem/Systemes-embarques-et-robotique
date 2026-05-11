@@ -10,7 +10,7 @@
 #include "main.h"
 #include "fft.h"
 
-#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+//#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 static bool run_mode = 1;
 //static mutex_t bufferMtx;
 
