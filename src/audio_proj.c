@@ -10,8 +10,11 @@
 #include "main.h"
 #include "fft.h"
 
-//#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
-static bool run_mode = 1;
+#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+
+#define compteur_threshold_min 4 // minimum number of consecutive detections of the target frequency range before considering it as a valid command, to avoid false positives from noise or other frequencies
+#define compteur_threshold_max 11 // number of consecutive detections of the target frequency range before actually toggling the motors state, to avoid false positives from noise or other frequencies
+
 //static mutex_t bufferMtx;
 
 //2 times FFT_SIZE because these arrays contain complex numbers (real + imaginary)
@@ -44,6 +47,7 @@ void sound_remote(float* data){
 	float max_norm = MIN_VALUE_THRESHOLD;
 	int16_t max_norm_index = -1; 
 	static uint8_t compteur = 0;
+	static uint8_t compteur_max_reached = 0; // only serves for debugging to determine the min threshold for detection
 
 	//search for the highest peak
 	for(uint16_t i = MIN_FREQ ; i <= MAX_FREQ ; i++){
@@ -52,31 +56,55 @@ void sound_remote(float* data){
 			max_norm_index = i;
 		}
 	}
-	//RUN or STOP
+	//RUN
 	if(max_norm_index >= FREQ_RUN_L && max_norm_index <= FREQ_RUN_H){
-		compteur++;
-		set_led(LED1,2);
-		if (compteur > 5) {
-			enabled_motors = 1;
-			compteur = 0;
+		if (enabled_motors) {
+			return; // already in run mode, no need to change anything
 		}
-    } else if (max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H) {
 		compteur++;
-		set_led(LED1,2);
-		if (compteur > 5) {
-			enabled_motors = 0;
+		if (compteur > compteur_max_reached) {
+			compteur_max_reached = compteur;
+		}
+		if (compteur > compteur_threshold_min) {
+			set_body_led(0); // turns off the body LED when the motors are on
+			set_front_led(2); // toggles front LED when the motors are off
+		}
+		if (compteur > compteur_threshold_max) {
+			set_front_led(1); // turns on the front LED when the counter hits the threshold value (not from noise !)
+			enabled_motors = 1; // enable the motors (run mode)
 			compteur = 0;
+			compteur_max_reached = 0;
+		}
+    } 
+	//STOP
+	else if (max_norm_index >= FREQ_STOP_L && max_norm_index <= FREQ_STOP_H) {
+		if (!enabled_motors) {
+			return; // already in stop mode, no need to change anything
+		}
+		compteur++;
+		if (compteur > compteur_max_reached) {
+			compteur_max_reached = compteur;
+		}
+		if (compteur > compteur_threshold_min) {
+			set_front_led(0); // turns on the front LED when the motors are off
+			set_body_led(2); // toggles body LED when the motors are off
+		}
+		if (compteur > compteur_threshold_max) {
+			set_body_led(1); // turns on the body LED when the counter hits the threshold value (not from noise !)
+			enabled_motors = 0; // disable the motors (stop mode)
+			compteur = 0;
+			compteur_max_reached = 0;
 		}
 	} else {
-		set_led(LED1,0);
+		// by default reset the counter for the frequency detection range when we may have false positives from noise or other frequencies
 		compteur = 0;
 	}
 	#ifdef DEBUG_AUDIO
     		float freq = max_norm_index * 15.625f;
 			chprintf((BaseSequentialStream *)&SDU1,"--------------------audio_proj.c---------------------\r\n");
-			chprintf((BaseSequentialStream *)&SDU1,"Freq=%.2f Hz \r\n",freq);
-			chprintf((BaseSequentialStream *)&SDU1,"Enable motors =%d  \r\n",enabled_motors);
-			chprintf((BaseSequentialStream *)&SDU1,"Max Norme =%2.f, Max Norme Index = %d  \r\n",max_norm, max_norm_index);
+			chprintf((BaseSequentialStream *)&SDU1,"Freq=%.2f Hz, compteur= %d, compteur_max_reached= %d\r\n",freq,compteur,compteur_max_reached);
+			chprintf((BaseSequentialStream *)&SDU1,"Enable motors = %d  \r\n",enabled_motors);
+			chprintf((BaseSequentialStream *)&SDU1,"Max Norme = %2.f, Max Norme Index = %d  \r\n",max_norm, max_norm_index);
 			chprintf((BaseSequentialStream *)&SDU1,"-----------------------------------------------------\r\n");
 	#endif
 }
@@ -189,10 +217,6 @@ float* get_audio_buffer_ptr(BUFFER_NAME_t name){
 // control the motors from outside the regulator thread, for example in main.c to start/stop the robot
 void set_enabled_motors(bool enable) {
 	enabled_motors = enable;
-}
-
-bool _run_mode(void){
-	return run_mode;
 }
 
 

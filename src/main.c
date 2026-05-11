@@ -11,6 +11,8 @@
 #include <motors.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
+#include <leds.h>
+
 
 #include <audio/play_sound_file.h>
 #include <audio/play_melody.h>
@@ -68,6 +70,7 @@ int main(void) {
     setSoundFileVolume(VOLUME_MAX);
     
     set_enabled_motors(false); // we start with the motors disabled for now
+    set_body_led(1);           // mode off by default
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
     while (1){

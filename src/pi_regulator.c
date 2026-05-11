@@ -192,7 +192,6 @@ static THD_FUNCTION(PiRegulator, arg) {
         //get_IR_distance() is modified by proximity;c
         uint8_t enabled_motors = get_enabled_motors();
 		if (enabled_motors) {
-            set_led(LED1,2); // stays on
             speed = pi_regulator(get_IR_distance(), GOAL_DISTANCE);
             #ifdef DEBUG_PI_REGULATOR
                 chprintf((BaseSequentialStream *)&SDU1, "===================thread: pi_regulator===================\n\r");
@@ -229,7 +228,6 @@ static THD_FUNCTION(PiRegulator, arg) {
             }
 		}
 		else {
-            set_led(LED1,0); // turns off
             stopCurrentMelody();
             #ifdef DEBUG_PI_REGULATOR
                 chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
