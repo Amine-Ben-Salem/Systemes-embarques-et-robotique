@@ -24,7 +24,7 @@
     
 //MED AMINE'S DESK LUT
 static const int ir_vals[LUT_SIZE] = {3870,3700,1900, 820, 630, 360, 200, 110, 75, 30}; // BASED OF EXPERIMENTAL CALIBRATION,
-static const int dist_mm[LUT_SIZE] = {1   ,3   ,5   , 10  ,  12,  15,   20,  25, 30, 35};                                                                             //  THEY SHOULD BE ADJUSTED ACCORDINGLY
+static const int dist_mm[LUT_SIZE] = {1   ,3   ,5   , 10  ,  12,  15,   20,  25, 30, 35};  //  THEY SHOULD BE ADJUSTED ACCORDINGLY
 
 static int8_t id_IR = -1;
 static int8_t id_IR_2nd = -1;

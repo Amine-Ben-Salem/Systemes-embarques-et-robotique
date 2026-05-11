@@ -10,7 +10,7 @@
 #include "main.h"
 #include "fft.h"
 
-#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+//#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 
 #define compteur_threshold_min 4 // minimum number of consecutive detections of the target frequency range before considering it as a valid command, to avoid false positives from noise or other frequencies
 #define compteur_threshold_max 11 // number of consecutive detections of the target frequency range before actually toggling the motors state, to avoid false positives from noise or other frequencies

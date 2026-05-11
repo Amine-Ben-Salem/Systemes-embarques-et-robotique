@@ -18,6 +18,12 @@
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
+// for turning corrections 
+#define SPEED_CORRECTION_0 100 //IR1 & IR8
+#define SPEED_CORRECTION_1 150 //IR4 & IR5
+#define SPEED_CORRECTION_2 250 //IR2 & IR7
+#define SPEED_CORRECTION_3 350 //IR3 & IR6
+
 #define MAX_STEPS 100
 
 static int16_t leftBuffer[MAX_STEPS]  = {0};
@@ -32,7 +38,7 @@ static bool error_detection = false; // set to true if we detect an error in the
 //This variable can be used to trigger an alert or a specific behavior in the robot when such an error is detected.
 
 // local global variables in pi_regulator.c
-static int16_t speed_correction = 200;
+static int16_t speed_correction = 0;
 static int8_t speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
 static int8_t rot_sign_right = 1;
 static int8_t rot_sign_left = 1;
@@ -79,6 +85,14 @@ int16_t pi_regulator(float distance, float goal){
 	}
 
 	speed = KP * error + KI * sum_error;
+
+    // We can't surpass the speed limit, so we set it at that even though it's done automatically by the epuck library (good for debugging later)
+    if (speed > MOTOR_SPEED_LIMIT) {
+        speed = MOTOR_SPEED_LIMIT;
+    } else if (speed < -MOTOR_SPEED_LIMIT) {
+        speed = -MOTOR_SPEED_LIMIT;
+    }
+
     #ifdef DEBUG_PI_REGULATOR
         chprintf((BaseSequentialStream *)&SDU1, "Distance: %.2f, Goal: %.2f, Error: %.2f, Sum Error: %.2f\n\r", distance, goal, error, sum_error);
         chprintf((BaseSequentialStream *)&SDU1, "KP: %.2f, KI: %.2f, Speed: %.2f\n\r", KP, KI, speed);
@@ -107,40 +121,42 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = -1;
+        speed_correction = SPEED_CORRECTION_0;
     }
 
     if (id_IR == 1) { // IR2 REVERSE
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = -1;
-        speed_correction += 200;
+        speed_correction = SPEED_CORRECTION_2;
     }
     
     if (id_IR == 7) { // IR8 REVERSE
         rot_sign_right = -1;
         rot_sign_left = 1;
         speed_sign = -1;
+        speed_correction = SPEED_CORRECTION_0;
     }
 
     if (id_IR == 6) { // IR7 REVERSE
         rot_sign_right = -1;
         rot_sign_left = 1;
         speed_sign = -1;
-        speed_correction += 200;
+        speed_correction = SPEED_CORRECTION_2;
     }
 
     if (id_IR == 3) { // IR4 FORWARD
         rot_sign_right = 1;
         rot_sign_left = -1;
         speed_sign = 1;
-        speed_correction += 100;
+        speed_correction = SPEED_CORRECTION_1;
     }
 
     if (id_IR == 4) { // IR5 FORWARD
         rot_sign_right = -1;
         rot_sign_left  =  1;
         speed_sign = 1;
-        speed_correction += 100;
+        speed_correction = SPEED_CORRECTION_1;
     }
 
     if (id_IR == 2) { // IR3 SPECIAL
@@ -148,13 +164,13 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
             rot_sign_right = 1;
             rot_sign_left = -1;
             speed_sign = -1;
-            speed_correction += 300; // to turn more
+            speed_correction = SPEED_CORRECTION_3; // to turn more
         }
         else if (id_IR_2nd == 3) { // IR4 FORWARD
             rot_sign_right = 1;
             rot_sign_left = -1;
             speed_sign = 1;
-            speed_correction += 300; // to turn more
+            speed_correction = SPEED_CORRECTION_3; // to turn more
         }
     }
     if (id_IR == 5) { // IR6 SPECIAL
@@ -162,13 +178,13 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
             rot_sign_right = -1;
             rot_sign_left = 1;
             speed_sign = 1;
-            speed_correction += 300;// to turn more
+            speed_correction = SPEED_CORRECTION_3;// to turn more
         }
         else if (id_IR_2nd == 6) { // IR7 REVERSE
             rot_sign_right = -1;
             rot_sign_left = 1;
             speed_sign = -1;
-            speed_correction += 300; // to turn more
+            speed_correction = SPEED_CORRECTION_3; // to turn more
         }
     }
     return;
@@ -208,8 +224,8 @@ static THD_FUNCTION(PiRegulator, arg) {
             if (!error_detection && (speed != 0)) {
                 do_correction(get_id_IR(), get_id_IR_2nd());
                 //applies the speed from the PI regulator and the correction for the rotation (no error in readings)
-                speed_right = speed_sign*( speed + rot_sign_right  * speed_correction);
-                speed_left  = speed_sign*( speed + rot_sign_left   * speed_correction);
+                speed_right = speed_sign * (speed + rot_sign_right  * speed_correction);
+                speed_left  = speed_sign * (speed + rot_sign_left   * speed_correction);
                 #ifdef DEBUG_PI_REGULATOR
                     chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
                     chprintf((BaseSequentialStream *)&SDU1, "Speed from regulation : %d step/s\n\r", speed);
@@ -245,7 +261,7 @@ static THD_FUNCTION(PiRegulator, arg) {
             }
         }
         // resets the variables for the next iteration
-        speed_correction = 1;
+        speed_correction = 0;
         speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
         rot_sign_right = 1;
         rot_sign_left = 1;

@@ -67,7 +67,7 @@ int main(void) {
     playMelodyStart();
     playSoundFileStart();
     chThdSleepMilliseconds(200);
-    setSoundFileVolume(VOLUME_MAX);
+    setSoundFileVolume(VOLUME_MAX/5);
     
     set_enabled_motors(false); // we start with the motors disabled for now
     set_body_led(1);           // mode off by default

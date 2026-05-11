@@ -5,7 +5,7 @@
 #define ROTATION_THRESHOLD		10
 
 #define ERROR_THRESHOLD			1.0f	//[mm] because of the noise of the IR sensor
-#define KP						20.0f
+#define KP						35.0f
 #define KI 						2.0f	//must not be zero
 #define MAX_SUM_ERROR 			(MOTOR_SPEED_LIMIT/KI)
 
