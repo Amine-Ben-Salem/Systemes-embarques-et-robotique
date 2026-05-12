@@ -6,4 +6,4 @@
 // Seulement la déclaration
 extern melody_t ALARM_MELODY;
 
-#endif
+#endif /* MELODY_PROJ_H */

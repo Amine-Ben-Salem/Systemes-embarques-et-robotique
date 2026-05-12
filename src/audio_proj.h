@@ -20,11 +20,4 @@ void processAudioData(uint16_t *data, uint16_t num_samples);
 void set_enabled_motors(bool enable);
 uint8_t get_enabled_motors(void);
 
-//void audio_proj_start(void);
-
-/*
-*	Returns the pointer to the BUFFER_NAME_t buffer asked
-*/
-float* get_audio_buffer_ptr(BUFFER_NAME_t name);
-
 #endif /* AUDIO_PROJ_H */

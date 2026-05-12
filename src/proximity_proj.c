@@ -9,8 +9,9 @@
 #include "audio_proj.h"
 
 
-#define MIN_VALUE_IR 50 // MINIMUM VALUE FOR IR DETECTION, BELOW THIS VALUE THE DISTANCE IS CONSIDERED AS OUT OF RANGE
 //#define DEBUG_IR  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
+
+#define MIN_VALUE_IR 50 // MINIMUM VALUE FOR IR DETECTION, BELOW THIS VALUE THE DISTANCE IS CONSIDERED AS OUT OF RANGE
 #define LUT_SIZE 11 // LUT (LOOK UP TABLE) FOR IR VALUES AND CORRESPONDING DISTANCES IN MM
 
 //RACHED'S DESK LUT
@@ -26,14 +27,13 @@
 static const int ir_vals[LUT_SIZE] = {3870,3700,1900, 820, 630, 360, 200, 110, 75, 30}; // BASED OF EXPERIMENTAL CALIBRATION,
 static const int dist_mm[LUT_SIZE] = {1   ,3   ,5   , 10  ,  12,  15,   20,  25, 30, 35};  //  THEY SHOULD BE ADJUSTED ACCORDINGLY
 
-static int8_t id_IR = -1;
-static int8_t id_IR_2nd = -1;
+static int8_t id_IR = -1;     // id by default = -1: No IR detected (object too far)
+static int8_t id_IR_2nd = -1; // id by default = -1: No IR detected (object too far)
 
 // NOT SHARED FUNCTIONS (ONLY USED IN PROXIMITY_PROJ.C so not put in the .h)
 // Converts IR reading in mm using a LUT (LOOK UP TABLE) and linear interpolation, returns -1 if the value is out of range
 float distance_mm(int ir) {
     // DETECTION RANGE
-    // if (ir >= ir_vals[0] || ir <= ir_vals[LUT_SIZE-1]) return -1.0F;
     if  (ir >= ir_vals[0]) return 0.0f; // TOO CLOSE, distance = 0 mm
 
     float distance = -1.0f; // default value for out of range
@@ -118,7 +118,3 @@ int8_t get_id_IR_2nd(void) {
     return id_IR_2nd;
 }
 
-float get_IR_2nd_distance(void) {
-    if (id_IR_2nd == -1) return -1.0F; // NO SECOND IR DETECTED
-    return distance_mm(get_calibrated_prox(id_IR_2nd));
-}
