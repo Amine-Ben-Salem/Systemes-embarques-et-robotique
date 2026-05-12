@@ -43,6 +43,21 @@ static uint8_t enabled_motors = 0;
 *	Simple function used to detect the highest value in a buffer
 *	and to execute a motor command depending on it
 */
+
+// function to toggle all the LEDs around the robot, used for visual feedback when we detect the target frequency ranges for the sound remote control
+void toggle_all_leds(color_led_name_t rgb_color, uint8_t intensity) {
+	// RED LEDs
+	set_led(LED1,2); 
+	set_led(LED3,2); 
+	set_led(LED5,2); 
+	set_led(LED7,2); 
+	// RGB LEDs
+	toggle_rgb_led(LED2, rgb_color, intensity); 
+	toggle_rgb_led(LED4, rgb_color, intensity); 
+	toggle_rgb_led(LED6, rgb_color, intensity); 
+	toggle_rgb_led(LED8, rgb_color, intensity); 
+}
+
 void sound_remote(float* data){
 	float max_norm = MIN_VALUE_THRESHOLD;
 	int16_t max_norm_index = -1; 
@@ -67,7 +82,8 @@ void sound_remote(float* data){
 		}
 		if (compteur > compteur_threshold_min) {
 			set_body_led(0); // turns off the body LED when the motors are on
-			set_front_led(2); // toggles front LED when the motors are off
+			// toggle both RGB LEDs & RED LEDs
+			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
 		if (compteur > compteur_threshold_max) {
 			set_front_led(1); // turns on the front LED when the counter hits the threshold value (not from noise !)
@@ -87,7 +103,8 @@ void sound_remote(float* data){
 		}
 		if (compteur > compteur_threshold_min) {
 			set_front_led(0); // turns on the front LED when the motors are off
-			set_body_led(2); // toggles body LED when the motors are off
+			// toggle both RGB LEDs & RED LEDs
+			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
 		if (compteur > compteur_threshold_max) {
 			set_body_led(1); // turns on the body LED when the counter hits the threshold value (not from noise !)

@@ -235,7 +235,7 @@ static THD_FUNCTION(PiRegulator, arg) {
                 #endif
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
-                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
+                //playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
                 recordStep(speed_left,speed_right);
             } else {
                 stopCurrentMelody();
