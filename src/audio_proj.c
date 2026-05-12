@@ -58,6 +58,19 @@ void toggle_all_leds(color_led_name_t rgb_color, uint8_t intensity) {
 	toggle_rgb_led(LED8, rgb_color, intensity); 
 }
 
+void reset_all_leds(void) {
+	// RED LEDs
+	set_led(LED1,0); 
+	set_led(LED3,0); 
+	set_led(LED5,0); 
+	set_led(LED7,0); 
+	// RGB LEDs
+	set_rgb_led(LED2, 0, 0, 0); 
+	set_rgb_led(LED4, 0, 0, 0); 
+	set_rgb_led(LED6, 0, 0, 0); 
+	set_rgb_led(LED8, 0, 0, 0); 
+}
+
 void sound_remote(float* data){
 	float max_norm = MIN_VALUE_THRESHOLD;
 	int16_t max_norm_index = -1; 
@@ -86,6 +99,7 @@ void sound_remote(float* data){
 			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
 		if (compteur > compteur_threshold_max) {
+			reset_all_leds(); // reset all LEDs to avoid confusion with the next commands
 			set_front_led(1); // turns on the front LED when the counter hits the threshold value (not from noise !)
 			enabled_motors = 1; // enable the motors (run mode)
 			compteur = 0;
@@ -107,6 +121,7 @@ void sound_remote(float* data){
 			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
 		if (compteur > compteur_threshold_max) {
+			reset_all_leds(); // reset all LEDs to avoid confusion with the next commands
 			set_body_led(1); // turns on the body LED when the counter hits the threshold value (not from noise !)
 			enabled_motors = 0; // disable the motors (stop mode)
 			compteur = 0;
