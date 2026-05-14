@@ -12,8 +12,6 @@ static const uint16_t fire_alarm_melody[] = {
     NOTE_E5, NOTE_E5, NOTE_E5, NOTE_E5,
 };
 
-
-
 static const float fire_alarm_tempo[] = {
     8,8,8,8,
     8,8,8,8,
@@ -25,7 +23,7 @@ static const float fire_alarm_tempo[] = {
     8,8,8,8,
 };
 
-// UNE SEULE définition, partagée entre tous les .c
+// Definition of the alarm melody, played when there's an obstacle detected by the IR sensors in the RUN mode
 melody_t ALARM_MELODY = {
     .notes  = fire_alarm_melody,
     .tempo  = fire_alarm_tempo,

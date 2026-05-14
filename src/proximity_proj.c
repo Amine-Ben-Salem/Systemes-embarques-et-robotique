@@ -30,13 +30,14 @@ static const int dist_mm[LUT_SIZE] = {1   ,3   ,5   , 10  ,  12,  15,   20,  25,
 static int8_t id_IR = -1;     // id by default = -1: No IR detected (object too far)
 static int8_t id_IR_2nd = -1; // id by default = -1: No IR detected (object too far)
 
-// NOT SHARED FUNCTIONS (ONLY USED IN PROXIMITY_PROJ.C so not put in the .h)
+// Non shared functions proper to this source file
+
 // Converts IR reading in mm using a LUT (LOOK UP TABLE) and linear interpolation, returns -1 if the value is out of range
 float distance_mm(int ir) {
     // DETECTION RANGE
     if  (ir >= ir_vals[0]) return 0.0f; // TOO CLOSE, distance = 0 mm
 
-    float distance = -1.0f; // default value for out of range
+    float distance = -1.0f; // default value for out of range (TOO FAR)
 
     for (int i = 0; i < LUT_SIZE - 1; i++) {
         if (ir_vals[i] >= ir && ir >= ir_vals[i+1]) {
@@ -51,7 +52,7 @@ float distance_mm(int ir) {
         }
     }
 
-    return distance;  //  safe coding normally should not reach this point, but we return -1 
+    return distance;
 }
 
 float get_IR_distance(void){
@@ -104,7 +105,6 @@ float get_IR_distance(void){
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");  
         }        
     #endif
-    //chprintf((BaseSequentialStream *)&SDU1, "Value ir avant call distance_mm(value_ir): %d\n\r", value_ir);
     return distance_mm(value_ir);
 }
 

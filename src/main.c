@@ -73,9 +73,15 @@ int main(void) {
     set_body_led(1);           // mode off by default
     pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
 
+    systime_t time;
+
     while (1){
+        time = chVTGetSystemTime();
+
         get_IR_distance();
-        chThdSleepMilliseconds(100);
+
+        //Main thread frequency
+        chThdSleepUntilWindowed(time, time + MS2ST(50));
     }
 }
 

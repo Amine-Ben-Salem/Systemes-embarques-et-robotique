@@ -12,10 +12,23 @@
 
 //#define DEBUG_AUDIO  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 
-#define compteur_threshold_min 4 // minimum number of consecutive detections of the target frequency range before considering it as a valid command, to avoid false positives from noise or other frequencies
-#define compteur_threshold_max 11 // number of consecutive detections of the target frequency range before actually toggling the motors state, to avoid false positives from noise or other frequencies
+/*
+* Defines for LEDs toggling thresholds to visualize the transition stages between the two modes RUN & STOP
+* Useful for rejecting false positives from noise
+*/
+#define compteur_threshold_min 4 
+#define compteur_threshold_max 11
 
-//static mutex_t bufferMtx;
+/*
+* Defines used in sound remote control command detection
+*/
+#define MIN_NORM_THRESHOLD 10000.0f
+#define FREQ_STOP_L  127 // 127*15.625 = 1984.375Hz
+#define FREQ_STOP_H  132 // 132*15.625 = 2062.5Hz
+#define FREQ_RUN_L   95 // 95*15.625 = 1484.375Hz
+#define FREQ_RUN_H   100 // 100*15.625 = 1562.5Hz
+#define MAX_FREQ   200
+#define MIN_FREQ   15
 
 //2 times FFT_SIZE because these arrays contain complex numbers (real + imaginary)
 static float micLeft_cmplx_input[2 * FFT_SIZE];
@@ -28,23 +41,15 @@ static float micRight_output[FFT_SIZE];
 static float micFront_output[FFT_SIZE];
 static float micBack_output[FFT_SIZE];
 
+/*
+*	We use a static variable to keep track of the state of the motors (enabled or not)
+*/
 static uint8_t enabled_motors = 0;
- 
-#define MIN_VALUE_THRESHOLD 10000.0f
-#define FREQ_STOP_L  128 // 126.5*15.625 = 1976.5625Hz
-#define FREQ_STOP_H  132 // 130.5*15.625 = 2039.0625Hz
-#define FREQ_RUN_L   95.5 // 94.5*15.625 = 1476.5625Hz
-#define FREQ_RUN_H   100 // 98.5*15.625 = 1539.0625Hz
-#define MAX_FREQ   200
-#define MIN_FREQ   15
-
 
 /*
-*	Simple function used to detect the highest value in a buffer
-*	and to execute a motor command depending on it
+*	Function to toggle all the LEDs around the robot, used to give visual feedback of the sound remote control command detection
 */
 
-// function to toggle all the LEDs around the robot, used for visual feedback when we detect the target frequency ranges for the sound remote control
 void toggle_all_leds(color_led_name_t rgb_color, uint8_t intensity) {
 	// RED LEDs
 	set_led(LED1,2); 
@@ -58,6 +63,9 @@ void toggle_all_leds(color_led_name_t rgb_color, uint8_t intensity) {
 	toggle_rgb_led(LED8, rgb_color, intensity); 
 }
 
+/*
+*	Function to reset all the LEDs around the robot, used to avoid confusion with the visual feedback of the sound remote control
+*/
 void reset_all_leds(void) {
 	// RED LEDs
 	set_led(LED1,0); 
@@ -71,8 +79,11 @@ void reset_all_leds(void) {
 	set_rgb_led(LED8, 0, 0, 0); 
 }
 
+/*
+*	Function to process the FFT output of the microphones and toggle the motors state accordingly
+*/
 void sound_remote(float* data){
-	float max_norm = MIN_VALUE_THRESHOLD;
+	float max_norm = MIN_NORM_THRESHOLD;
 	int16_t max_norm_index = -1; 
 	static uint8_t compteur = 0;
 	static uint8_t compteur_max_reached = 0; // only serves for debugging to determine the min threshold for detection
@@ -90,11 +101,12 @@ void sound_remote(float* data){
 			return; // already in run mode, no need to change anything
 		}
 		compteur++;
+		// for debugging purposes we update the max counter value reached during operation
 		if (compteur > compteur_max_reached) {
 			compteur_max_reached = compteur;
 		}
 		if (compteur > compteur_threshold_min) {
-			set_body_led(0); // turns off the body LED when the motors are on
+			set_body_led(0);
 			// toggle both RGB LEDs & RED LEDs
 			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
@@ -112,11 +124,12 @@ void sound_remote(float* data){
 			return; // already in stop mode, no need to change anything
 		}
 		compteur++;
+		// for debugging purposes we update the max counter value reached during operation
 		if (compteur > compteur_max_reached) {
 			compteur_max_reached = compteur;
 		}
 		if (compteur > compteur_threshold_min) {
-			set_front_led(0); // turns on the front LED when the motors are off
+			set_front_led(0);
 			// toggle both RGB LEDs & RED LEDs
 			toggle_all_leds(BLUE_LED, RGB_MAX_INTENSITY/2); 
 		}
@@ -214,7 +227,9 @@ void processAudioData(uint16_t *data, uint16_t num_samples){
 	}
 }
 
-// control the motors from outside the regulator thread, for example in main.c to start/stop the robot
+/*
+*	Functions to set and get the state of the motors
+*/
 void set_enabled_motors(bool enable) {
 	enabled_motors = enable;
 }

@@ -18,24 +18,20 @@
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
-// for turning corrections 
+// Defines used for turning corrections applied to the motors right & left
 #define SPEED_CORRECTION_0 100 //IR1 & IR8
 #define SPEED_CORRECTION_1 150 //IR4 & IR5
 #define SPEED_CORRECTION_2 250 //IR2 & IR7
 #define SPEED_CORRECTION_3 350 //IR3 & IR6
 
-#define MAX_STEPS 100
+// Defines the size of the array that contains the stored steps for the wayback when first entering the STOP mode
+#define MAX_STEPS 11000
 
+// Definition of the record step buffers accessed during the wayback
 static int16_t leftBuffer[MAX_STEPS]  = {0};
 static int16_t rightBuffer[MAX_STEPS] = {0};
 
 static uint16_t index = 0; //INDEX OF THE RECORD STEPS BUFFERS
-//static uint16_t index_inv = 0; //INDEX OF THE RECORD STEPS BUFFERS INVERSED
-
-static bool error_detection = false; // set to true if we detect an error in the IR sensor readings, 
-//for example if IR3 is the closest but neither IR2 nor IR4 are detected, 
-//which should not happen in normal conditions and may indicate a problem with the sensors or the environment. 
-//This variable can be used to trigger an alert or a specific behavior in the robot when such an error is detected.
 
 // local global variables in pi_regulator.c
 static int16_t speed_correction = 0;
@@ -190,7 +186,7 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
     return;
 } 
 
-static THD_WORKING_AREA(waPiRegulator, 4096);
+static THD_WORKING_AREA(waPiRegulator, 1024);
 static THD_FUNCTION(PiRegulator, arg) {
 
     chRegSetThreadName(__FUNCTION__);
@@ -201,7 +197,6 @@ static THD_FUNCTION(PiRegulator, arg) {
     static int16_t speed_left = 0;    
 
     while(1){
-        
         time = chVTGetSystemTime();
         
         //computes the speed to give to the motors
@@ -216,16 +211,26 @@ static THD_FUNCTION(PiRegulator, arg) {
             #endif
             // if the speed is not zero, we need to check the IR sensors to command accordingly the motors to turn and correct the trajectory of the robot
             #ifdef DEBUG_PI_REGULATOR
-                chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d, error_detection : %d\n\r", enabled_motors,error_detection);
+                chprintf((BaseSequentialStream *)&SDU1, "Enabled motors state  : %d\n\r", enabled_motors);
                 chprintf((BaseSequentialStream *)&SDU1, "Index record: %d \n\r", index);
                 chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
             #endif
             
-            if (!error_detection && (speed != 0)) {
+            if (speed != 0) {
                 do_correction(get_id_IR(), get_id_IR_2nd());
-                //applies the speed from the PI regulator and the correction for the rotation (no error in readings)
+                //applies the speed from the PI regulator and the correction for the rotation
                 speed_right = speed_sign * (speed + rot_sign_right  * speed_correction);
                 speed_left  = speed_sign * (speed + rot_sign_left   * speed_correction);
+                if (speed_right > MOTOR_SPEED_LIMIT) {
+                    speed_right = MOTOR_SPEED_LIMIT;
+                } else if (speed_right < -MOTOR_SPEED_LIMIT) {
+                    speed_right = -MOTOR_SPEED_LIMIT;
+                }
+                if (speed_left > MOTOR_SPEED_LIMIT) {
+                    speed_left = MOTOR_SPEED_LIMIT;
+                } else if (speed_left < -MOTOR_SPEED_LIMIT) {
+                    speed_left = -MOTOR_SPEED_LIMIT;
+                }
                 #ifdef DEBUG_PI_REGULATOR
                     chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
                     chprintf((BaseSequentialStream *)&SDU1, "Speed from regulation : %d step/s\n\r", speed);
@@ -265,8 +270,11 @@ static THD_FUNCTION(PiRegulator, arg) {
         speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
         rot_sign_right = 1;
         rot_sign_left = 1;
-        //10Hz PI regulator frequency (approximately of course)
-        chThdSleepUntilWindowed(time, time + MS2ST(100));
+        //PI regulator thread frequency
+        #ifdef DEBUG_PI_REGULATOR
+            chprintf((BaseSequentialStream *)&SDU1, "PI regulator time = %d\n", chVTGetSystemTime()-time);
+        #endif
+        chThdSleepUntilWindowed(time, time + MS2ST(50));
     }
 }
 
