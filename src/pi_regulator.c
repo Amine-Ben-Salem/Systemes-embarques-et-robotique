@@ -14,7 +14,7 @@
 #include "audio_proj.h"
 #include "melody_proj.h"
 
-//#define DEBUG_PI_REGULATOR // comment to disable
+//#define DEBUG_PI_REGULATOR // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 
 #define GOAL_DISTANCE 35.0f // in mm !
 
@@ -35,7 +35,7 @@ static uint16_t index = 0; //INDEX OF THE RECORD STEPS BUFFERS
 
 // local global variables in pi_regulator.c
 static int16_t speed_correction = 0;
-static int8_t speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
+static int8_t speed_sign = 0;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
 static int8_t rot_sign_right = 1;
 static int8_t rot_sign_left = 1;
 
@@ -47,33 +47,29 @@ int16_t pi_regulator(float distance, float goal){
 
 	static float sum_error = 0;
 
-    //================================
-    // ADDED THIS CONDITION
-    // Handles the case when there's no object detected or too far
-
     #ifdef DEBUG_PI_REGULATOR
         chprintf((BaseSequentialStream *)&SDU1, "Distance in fct pi_regulator: %.2f\n\r", distance);
     #endif
 
+    // Handles the case when there's no object detected (too far)
     if (distance < 0) { 
         sum_error = 0; // for anti-windup, we reset the sum of the error when we are in the "no object" case
         return 0; // Stop the motors
     }
-    // ===============================
 
 	error = goal - distance; // Inverted the error sign here so that the robot moves away from the goal !
     
-	//disables the PI regulator if the error is to small
-	//this avoids to always move as we cannot exactly be where we want and 
-	//the IR sensors are noisy
+	// disables the PI regulator if the error is to small
+	// this avoids to always move as we cannot exactly be where we want and 
+	// the IR sensors are noisy
 	if(fabs(error) < ERROR_THRESHOLD){
         sum_error = 0; // for anti-windup, we reset the sum of the error when we are close enough to the goal
-		return 0;
+		return 0; // Stop the motors
 	}
 
 	sum_error += error;
     
-	//we set a maximum and a minimum for the sum to avoid an uncontrolled growth
+	// We set a maximum and a minimum for the sum to avoid an uncontrolled growth
 	if(sum_error > MAX_SUM_ERROR){
 		sum_error = MAX_SUM_ERROR;
 	}else if(sum_error < -MAX_SUM_ERROR){
@@ -113,78 +109,107 @@ void do_correction(int8_t id_IR, int8_t id_IR_2nd) {
                         IR1    IR8
                            FRONT
     */
-    if (id_IR == 0) {  // IR1 REVERSE
-        rot_sign_right = 1;
-        rot_sign_left = -1;
-        speed_sign = -1;
-        speed_correction = SPEED_CORRECTION_0;
-    }
 
-    if (id_IR == 1) { // IR2 REVERSE
-        rot_sign_right = 1;
-        rot_sign_left = -1;
-        speed_sign = -1;
-        speed_correction = SPEED_CORRECTION_2;
-    }
-    
-    if (id_IR == 7) { // IR8 REVERSE
-        rot_sign_right = -1;
-        rot_sign_left = 1;
-        speed_sign = -1;
-        speed_correction = SPEED_CORRECTION_0;
-    }
+    switch (id_IR) {
 
-    if (id_IR == 6) { // IR7 REVERSE
-        rot_sign_right = -1;
-        rot_sign_left = 1;
-        speed_sign = -1;
-        speed_correction = SPEED_CORRECTION_2;
-    }
-
-    if (id_IR == 3) { // IR4 FORWARD
-        rot_sign_right = 1;
-        rot_sign_left = -1;
-        speed_sign = 1;
-        speed_correction = SPEED_CORRECTION_1;
-    }
-
-    if (id_IR == 4) { // IR5 FORWARD
-        rot_sign_right = -1;
-        rot_sign_left  =  1;
-        speed_sign = 1;
-        speed_correction = SPEED_CORRECTION_1;
-    }
-
-    if (id_IR == 2) { // IR3 SPECIAL
-        if (id_IR_2nd == 1) { // IR2 REVERSE
+        // ================= FRONT SENSORS =================
+        
+        case 0: // IR1 REVERSE
             rot_sign_right = 1;
-            rot_sign_left = -1;
-            speed_sign = -1;
-            speed_correction = SPEED_CORRECTION_3; // to turn more
-        }
-        else if (id_IR_2nd == 3) { // IR4 FORWARD
+            rot_sign_left  = -1;
+            speed_sign     = -1;
+            speed_correction = SPEED_CORRECTION_0;
+            break;
+
+        case 1: // IR2 REVERSE
             rot_sign_right = 1;
-            rot_sign_left = -1;
-            speed_sign = 1;
-            speed_correction = SPEED_CORRECTION_3; // to turn more
-        }
-    }
-    if (id_IR == 5) { // IR6 SPECIAL
-        if (id_IR_2nd == 4) { // IR5 FORWARD
+            rot_sign_left  = -1;
+            speed_sign     = -1;
+            speed_correction = SPEED_CORRECTION_2;
+            break;
+
+        case 7: // IR8 REVERSE
             rot_sign_right = -1;
-            rot_sign_left = 1;
-            speed_sign = 1;
-            speed_correction = SPEED_CORRECTION_3;// to turn more
-        }
-        else if (id_IR_2nd == 6) { // IR7 REVERSE
+            rot_sign_left  = 1;
+            speed_sign     = -1;
+            speed_correction = SPEED_CORRECTION_0;
+            break;
+
+        case 6: // IR7 REVERSE
             rot_sign_right = -1;
-            rot_sign_left = 1;
-            speed_sign = -1;
-            speed_correction = SPEED_CORRECTION_3; // to turn more
-        }
+            rot_sign_left  = 1;
+            speed_sign     = -1;
+            speed_correction = SPEED_CORRECTION_2;
+            break;
+
+        // ================= BACK SENSORS =================
+
+        case 3: // IR4 FORWARD
+            rot_sign_right = 1;
+            rot_sign_left  = -1;
+            speed_sign     = 1;
+            speed_correction = SPEED_CORRECTION_1;
+            break;
+
+        case 4: // IR5 FORWARD
+            rot_sign_right = -1;
+            rot_sign_left  = 1;
+            speed_sign     = 1;
+            speed_correction = SPEED_CORRECTION_1;
+            break;
+
+        // ================= LATERAL SPECIAL CASES =================
+
+        case 2: // IR3 SPECIAL
+
+            switch (id_IR_2nd) {
+
+                case 1: // IR2 REVERSE
+                    rot_sign_right = 1;
+                    rot_sign_left  = -1;
+                    speed_sign     = -1;
+                    speed_correction = SPEED_CORRECTION_3;
+                    break;
+
+                case 3: // IR4 FORWARD
+                    rot_sign_right = 1;
+                    rot_sign_left  = -1;
+                    speed_sign     = 1;
+                    speed_correction = SPEED_CORRECTION_3;
+                    break;
+
+                default:
+                    break;
+            }
+            break;
+
+        case 5: // IR6 SPECIAL
+
+            switch (id_IR_2nd) {
+
+                case 4: // IR5 FORWARD
+                    rot_sign_right = -1;
+                    rot_sign_left  = 1;
+                    speed_sign     = 1;
+                    speed_correction = SPEED_CORRECTION_3;
+                    break;
+
+                case 6: // IR7 REVERSE
+                    rot_sign_right = -1;
+                    rot_sign_left  = 1;
+                    speed_sign     = -1;
+                    speed_correction = SPEED_CORRECTION_3;
+                    break;
+
+                default:
+                    break;
+            }
+            break;
+        default:
+            break;
     }
     return;
-} 
+}
 
 static THD_WORKING_AREA(waPiRegulator, 1024);
 static THD_FUNCTION(PiRegulator, arg) {
@@ -240,7 +265,7 @@ static THD_FUNCTION(PiRegulator, arg) {
                 #endif
                 right_motor_set_speed(speed_right);
                 left_motor_set_speed(speed_left);
-                //playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &ALARM_MELODY);
+                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &RUN_MELODY);
                 recordStep(speed_left,speed_right);
             } else {
                 stopCurrentMelody();
@@ -249,7 +274,6 @@ static THD_FUNCTION(PiRegulator, arg) {
             }
 		}
 		else {
-            stopCurrentMelody();
             #ifdef DEBUG_PI_REGULATOR
                 chprintf((BaseSequentialStream *)&SDU1, "====================thread: pi_regulator=======================\n\r");
                 chprintf((BaseSequentialStream *)&SDU1, "MOTOR DISABLED, DO REVERSE \n\r");
@@ -257,17 +281,19 @@ static THD_FUNCTION(PiRegulator, arg) {
                 chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");
             #endif
             if (index > 0) {
+                playMelody(EXTERNAL_SONG, ML_SIMPLE_PLAY, &WAYBACK_MELODY);
                 right_motor_set_speed(-rightBuffer[index]);
                 left_motor_set_speed(-leftBuffer[index]);
                 index--;
             } else {
+                stopCurrentMelody();
                 right_motor_set_speed(0);
                 left_motor_set_speed(0);
             }
         }
         // resets the variables for the next iteration
         speed_correction = 0;
-        speed_sign = 1;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
+        speed_sign = 0;  // whether to  go forward (+1) or backward (-1), can be later changed depending on closest IR sensor
         rot_sign_right = 1;
         rot_sign_left = 1;
         //PI regulator thread frequency
