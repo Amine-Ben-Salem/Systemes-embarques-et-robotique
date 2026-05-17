@@ -12,6 +12,8 @@
 //#define DEBUG_IR  // ENABLE DEBUGGING OUTPUTS, COMMENT THE DEFINE TO DISABLE
 
 #define MIN_VALUE_IR 50 // MINIMUM VALUE FOR IR DETECTION, BELOW THIS VALUE THE DISTANCE IS CONSIDERED AS OUT OF RANGE
+#define SUM_VALUE_IRS 100 // MINIMUM SUM OF THE TWO IR VALUES FOR THE 2ND IR DETECTION
+
 #define LUT_SIZE 11 // LUT (LOOK UP TABLE) FOR IR VALUES AND CORRESPONDING DISTANCES IN MM
 
 //RACHED'S DESK LUT
@@ -36,6 +38,7 @@ static int8_t id_IR_2nd = -1; // id by default = -1: No IR detected (object too 
 float distance_mm(int ir) {
     // DETECTION RANGE
     if  (ir >= ir_vals[0]) return 0.0f; // TOO CLOSE, distance = 0 mm
+    if  (ir <= MIN_VALUE_IR) return -1.0f; // TOO far, distance = -1 mm (out of range)
 
     float distance = -1.0f; // default value for out of range (TOO FAR)
 
@@ -57,7 +60,7 @@ float distance_mm(int ir) {
 
 float get_IR_distance(void){
     // resets the ids
-    id_IR = - 1;
+    id_IR = -1;
     id_IR_2nd = -1;
     //
 
@@ -68,40 +71,40 @@ float get_IR_distance(void){
             value_ir = get_calibrated_prox(id_IR);
         }
     }
-    #ifdef DEBUG_IR
-        chprintf((BaseSequentialStream *)&SDU1, "=====================proximity_proj.c=======================\n\r");
-        chprintf((BaseSequentialStream *)&SDU1, "id_IR: %d , enabled motors state  : %d \n\r", id_IR ,get_enabled_motors());
-        chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");         
-    #endif
-
-    if (id_IR  == -1) return -1.0F; // NO IR DETECTED (object too far)
 
     if (id_IR == 2 ){
-        if (get_calibrated_prox(1) > get_calibrated_prox(3)) {
+        if ((get_calibrated_prox(1) > get_calibrated_prox(3)) && (get_calibrated_prox(1) + value_ir >= SUM_VALUE_IRS)) {
             id_IR_2nd = 1;
-        } else {
+        } else if ((get_calibrated_prox(3) > get_calibrated_prox(1)) && (get_calibrated_prox(3) + value_ir >= SUM_VALUE_IRS)) {
             id_IR_2nd = 3;
+        } else {
+            id_IR = -1;
+            value_ir = MIN_VALUE_IR; // to avoid having a value out of range for the distance calculation
         }
     }
     if (id_IR == 5 ){
-        if (get_calibrated_prox(4) > get_calibrated_prox(6)) {
+        if ((get_calibrated_prox(4) > get_calibrated_prox(6)) && (get_calibrated_prox(4) + value_ir >= SUM_VALUE_IRS)) {
             id_IR_2nd = 4;
-        } else {
+        } else if ((get_calibrated_prox(6) > get_calibrated_prox(4)) && (get_calibrated_prox(6) + value_ir >= SUM_VALUE_IRS)) {
             id_IR_2nd = 6;
+        } else {
+            id_IR = -1;
+            value_ir = MIN_VALUE_IR; // to avoid having a value out of range for the distance calculation
         }
     }
+    
     #ifdef DEBUG_IR
         chprintf((BaseSequentialStream *)&SDU1, "=====================proximity_proj.c=======================\n\r");
         chprintf((BaseSequentialStream *)&SDU1, "proximity proj: Enabled motors state  : %d \n\r", get_enabled_motors());
         if (id_IR_2nd != -1) {
             chprintf((BaseSequentialStream *)&SDU1, "id_min: %d , value_ir: %d , distance_mm: %.2f\n\r" 
-                                            ,id_IR, value_ir, distance_mm(value_ir));
+                                            ,id_IR, get_calibrated_prox(id_IR), distance_mm(value_ir));
             chprintf((BaseSequentialStream *)&SDU1, "id_2nd: %d , value_ir: %d , distance_mm: %.2f\n\r" 
                                             ,id_IR_2nd, get_calibrated_prox(id_IR_2nd), distance_mm(get_calibrated_prox(id_IR_2nd)));
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");        
         } else {
             chprintf((BaseSequentialStream *)&SDU1, "id_min: %d , value_ ir: %d , distance_mm: %.2f\n\r" 
-                                            ,id_IR, value_ir, distance_mm(value_ir));
+                                            ,id_IR, get_calibrated_prox(id_IR), distance_mm(value_ir));
             chprintf((BaseSequentialStream *)&SDU1, "==============================================================\n\r");  
         }        
     #endif

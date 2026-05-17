@@ -27,7 +27,7 @@
 // Defines the size of the array that contains the stored steps for the wayback when first entering the STOP mode
 #define MAX_STEPS 11000
 
-// Definition of the record step buffers accessed during the wayback
+// Definition of the record steps circular buffers accessed during the recording the wayback 
 static int16_t leftBuffer[MAX_STEPS]  = {0};
 static int16_t rightBuffer[MAX_STEPS] = {0};
 
@@ -60,8 +60,8 @@ int16_t pi_regulator(float distance, float goal){
 	error = goal - distance; // Inverted the error sign here so that the robot moves away from the goal !
     
 	// disables the PI regulator if the error is to small
-	// this avoids to always move as we cannot exactly be where we want and 
-	// the IR sensors are noisy
+	// this avoids to always move as we cannot exactly be where we want
+	// due to the IR sensors noisiness 
 	if(fabs(error) < ERROR_THRESHOLD){
         sum_error = 0; // for anti-windup, we reset the sum of the error when we are close enough to the goal
 		return 0; // Stop the motors
@@ -304,18 +304,10 @@ static THD_FUNCTION(PiRegulator, arg) {
     }
 }
 
-
 // function to be called in main.c when wanting to instantiate the pi regulator thread
 void pi_regulator_start(void) {
 	chThdCreateStatic(waPiRegulator, sizeof(waPiRegulator), NORMALPRIO+1, PiRegulator, NULL);
 }
-
-
-// function to be called in main.c when the "user button" is pressed to toggle the state of the motors (later sound)
-// void toggle_enabled_motors() {
-// 	enabled_motors = !enabled_motors;
-// }
-
 
 void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
     if (index < MAX_STEPS) {
@@ -324,7 +316,7 @@ void recordStep(int16_t leftSpeed, int16_t rightSpeed) {
         index++;
     }
     else {
-        index = 0; // reset the index if we exceed the max steps, we will overwrite the previous steps but it is not a problem as we will not use them anymore
+        index = 0; // reset the index if we ever exceed the max steps, we will overwrite the initially recorded steps to avoid buffer overflow
     }
 }
 

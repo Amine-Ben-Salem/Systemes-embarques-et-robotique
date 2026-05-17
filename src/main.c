@@ -11,16 +11,12 @@
 #include <motors.h>
 #include <audio/microphone.h>
 #include <arm_math.h>
+#include <spi_comm.h>
 #include <leds.h>
-
 
 #include <audio/play_sound_file.h>
 #include <audio/play_melody.h>
 #include <audio/audio_thread.h>
-
-// In order to be able to use the RGB LEDs and User button
-// These funtcions are handled by the ESP32 and the communication with the uC is done via SPI
-#include <spi_comm.h>
 
 #include "audio_proj.h"
 #include "fft.h"
@@ -28,7 +24,6 @@
 #include "pi_regulator.h"
 #include "main.h"
 #include "melody_proj.h"
-
 
 messagebus_t bus;
 MUTEX_DECL(bus_lock);
@@ -44,34 +39,31 @@ int main(void) {
     halInit();
     chSysInit();
     mpu_init();
-
     //starts the serial communication
     serial_start();
-
     // proximity sensor initialization and calibration
     messagebus_init(&bus, &bus_lock, &bus_condvar);
     proximity_start();
     calibrate_ir(); 
-
     //start the USB communication
     usb_start();
     //starts RGB LEDS and User button managment
     spi_comm_start();
-
     //inits the motors
     motors_init();
-
+    // starts the microphones data processing
     mic_start(&processAudioData);
-
+    // start the audio thread, which will handle the melody playing
     dac_start();
     playMelodyStart();
     playSoundFileStart();
     chThdSleepMilliseconds(200);
-    setSoundFileVolume(VOLUME_MAX/5);
-    
-    set_enabled_motors(false); // we start with the motors disabled for now
-    set_body_led(1);           // mode off by default
-    pi_regulator_start(); // starts the PI regulator thread, which will handle the motors
+    // Initially the motors are disabled
+    set_enabled_motors(false); 
+    // LED visual for having the motors disabled at the start
+    set_body_led(1);           
+    // starts the PI regulator thread, which will handle the motors
+    pi_regulator_start(); 
 
     systime_t time;
 
